@@ -1,0 +1,86 @@
+ExamID,Part,TotalQuestions,GradedQuestions,UngradedFlagged
+BME22,Circuits 1,16,16,0
+BME25,Circuits 1,32,32,0
+CIRCMID23,Circuits 1,5,5,0
+CIRCMID23COM,Circuits 1,15,11,4
+CIRCMID23M,Circuits 1,10,10,0
+CIRCMID24M,Circuits 1,7,7,0
+CIRCMID26,Circuits 1,8,8,0
+CIRCMID_PAST,Circuits 1,22,20,2
+CIRCQUIZ26M,Circuits 1,5,5,0
+ECE2026,Several Variables,45,45,0
+ELE2023,Several Variables,38,38,0
+ELE2024,Several Variables,36,36,0
+ELE2026,Several Variables,45,45,0
+ELE22,Circuits 1,56,56,0
+ELE23,Circuits 1,37,37,0
+ELE24,Circuits 1,31,31,0
+ELE25,Circuits 1,40,40,0
+ELE26,Circuits 1,51,51,0
+ELXMID23,Electronics 1,20,18,2
+ELXMID24,Electronics 1,20,20,0
+ELXMID25ELE,Electronics 1,8,8,0
+ELXMID26,Electronics 1,16,16,0
+ELXMID_DIODE,Electronics 1,14,14,0
+ELX_CCE22M1,Electronics 1,11,11,0
+ELX_CCE22M2,Electronics 1,11,11,0
+ELX_CCE22M3,Electronics 1,11,11,0
+ELX_CCE26,Electronics 1,25,25,0
+ELX_CIE18,Electronics 1,24,24,0
+ELX_CIE19,Electronics 1,22,22,0
+ELX_ECE11R,Electronics 1,21,21,0
+ELX_ECE13,Electronics 1,17,17,0
+ELX_ECE23,Electronics 1,28,28,0
+ELX_ECE24,Electronics 1,33,33,0
+ELX_ECE25,Electronics 1,22,22,0
+ELX_ELE20,Electronics 1,23,23,0
+ELX_ELE23,Electronics 1,13,13,0
+ELX_ELE23R,Electronics 1,13,13,0
+ELX_ELE24,Electronics 1,45,45,0
+ELX_ELE26,Electronics 1,27,27,0
+ELX_MTE23,Electronics 1,13,13,0
+ELX_MTE24,Electronics 1,17,17,0
+ELX_MTE25,Electronics 1,17,17,0
+ELX_MTE26,Electronics 1,24,24,0
+ENERGY2022,Energy Issues & Environment,50,50,0
+ENERGY2023,Energy Issues & Environment,40,40,0
+ENERGY2024,Energy Issues & Environment,50,50,0
+ENERGY2025,Energy Issues & Environment,50,50,0
+ENERGYBANK26,Energy Issues & Environment,102,102,0
+ENERGYMID22,Energy Issues & Environment,25,25,0
+ENERGYMID23,Energy Issues & Environment,30,27,3
+ENERGYMID24,Energy Issues & Environment,30,29,1
+ENERGYMID25Z,Energy Issues & Environment,20,19,1
+ENERGYMID26M2,Energy Issues & Environment,25,25,0
+FINAELE,Several Variables,20,20,0
+FINAL26,Circuits 1,51,51,0
+HAMED2024,Several Variables,8,8,0
+M12026,Differential Equations & Laplace,25,25,0
+M22026,Differential Equations & Laplace,25,25,0
+MAT2024,Electrical Materials,60,60,0
+MAT2025,Electrical Materials,75,75,0
+MAT2026,Electrical Materials,75,75,0
+MATHMID,Differential Equations & Laplace,15,15,0
+MATHMID21,Differential Equations & Laplace,25,25,0
+MATHMID23DE,Differential Equations & Laplace,5,5,0
+MATHMID23ELE,Differential Equations & Laplace,7,7,0
+MATHMID23S,Several Variables,5,5,0
+MATHMID24DE,Differential Equations & Laplace,7,7,0
+MATHMID24S,Several Variables,5,5,0
+MATHMID2540,Differential Equations & Laplace,20,20,0
+MATHMID26DE,Differential Equations & Laplace,10,10,0
+MATHMID27,Several Variables,3,3,0
+MATMID22,Electrical Materials,9,7,2
+MATMID24,Electrical Materials,22,18,4
+MPE2026,Differential Equations & Laplace,40,40,0
+SEHAMCOM2025,Several Variables,13,13,0
+SEHAMELE2026,Several Variables,20,20,0
+SEHAMEXAMPLES,Several Variables,64,64,0
+THERMO23,Thermodynamics & Fluid Mechanics,22,22,0
+THERMO24,Thermodynamics & Fluid Mechanics,19,19,0
+THERMO25,Thermodynamics & Fluid Mechanics,45,45,0
+THERMO26,Thermodynamics & Fluid Mechanics,47,47,0
+THERMOMID21,Thermodynamics & Fluid Mechanics,9,9,0
+THERMOMID24,Thermodynamics & Fluid Mechanics,15,15,0
+THERMOMID25,Thermodynamics & Fluid Mechanics,15,15,0
+THERMOMID26,Thermodynamics & Fluid Mechanics,16,16,0

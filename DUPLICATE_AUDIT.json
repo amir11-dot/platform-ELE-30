@@ -1,0 +1,544 @@
+{
+  "related": {
+    "ELE2026": [
+      {
+        "other": "M12026",
+        "matched": 25,
+        "firstCount": 45,
+        "secondCount": 25,
+        "coverage": 1.0,
+        "label": "Almost identical",
+        "otherName": "M1-2026-electrical-Math3.pdf",
+        "variant": "Digital"
+      },
+      {
+        "other": "M22026",
+        "matched": 25,
+        "firstCount": 45,
+        "secondCount": 25,
+        "coverage": 1.0,
+        "label": "Almost identical",
+        "otherName": "M2-2026-electrical-Math3.pdf",
+        "variant": "Digital"
+      },
+      {
+        "other": "FINAELE",
+        "matched": 20,
+        "firstCount": 45,
+        "secondCount": 20,
+        "coverage": 1.0,
+        "label": "Almost identical",
+        "otherName": "fina ELE (1).pdf",
+        "variant": "Digital"
+      }
+    ],
+    "M12026": [
+      {
+        "other": "ELE2026",
+        "matched": 25,
+        "firstCount": 25,
+        "secondCount": 45,
+        "coverage": 1.0,
+        "label": "Almost identical",
+        "otherName": "ELE 2026 Final Exam (1).pdf",
+        "variant": "Digital"
+      },
+      {
+        "other": "M22026",
+        "matched": 25,
+        "firstCount": 25,
+        "secondCount": 25,
+        "coverage": 1.0,
+        "label": "Same question set",
+        "otherName": "M2-2026-electrical-Math3.pdf",
+        "variant": "Digital"
+      }
+    ],
+    "M22026": [
+      {
+        "other": "ELE2026",
+        "matched": 25,
+        "firstCount": 25,
+        "secondCount": 45,
+        "coverage": 1.0,
+        "label": "Almost identical",
+        "otherName": "ELE 2026 Final Exam (1).pdf",
+        "variant": "Digital"
+      },
+      {
+        "other": "M12026",
+        "matched": 25,
+        "firstCount": 25,
+        "secondCount": 25,
+        "coverage": 1.0,
+        "label": "Same question set",
+        "otherName": "M1-2026-electrical-Math3.pdf",
+        "variant": "Digital"
+      }
+    ],
+    "FINAELE": [
+      {
+        "other": "ELE2026",
+        "matched": 20,
+        "firstCount": 20,
+        "secondCount": 45,
+        "coverage": 1.0,
+        "label": "Almost identical",
+        "otherName": "ELE 2026 Final Exam (1).pdf",
+        "variant": "Digital"
+      }
+    ],
+    "ELE26": [
+      {
+        "other": "FINAL26",
+        "matched": 50,
+        "firstCount": 51,
+        "secondCount": 51,
+        "coverage": 0.98,
+        "label": "Almost identical",
+        "otherName": "Final2026 Circuits 1.pdf",
+        "variant": "Digital"
+      }
+    ],
+    "FINAL26": [
+      {
+        "other": "ELE26",
+        "matched": 50,
+        "firstCount": 51,
+        "secondCount": 51,
+        "coverage": 0.98,
+        "label": "Almost identical",
+        "otherName": "كهربا 2026.pdf",
+        "variant": "Digital"
+      }
+    ],
+    "ELX_CCE22M1": [
+      {
+        "other": "ELX_CCE22M2",
+        "matched": 8,
+        "firstCount": 11,
+        "secondCount": 11,
+        "coverage": 0.727,
+        "label": "Shared questions",
+        "otherName": "Final CCE 2022.pdf — Model 2",
+        "variant": "Digital"
+      },
+      {
+        "other": "ELX_CCE22M3",
+        "matched": 8,
+        "firstCount": 11,
+        "secondCount": 11,
+        "coverage": 0.727,
+        "label": "Shared questions",
+        "otherName": "Final CCE 2022.pdf — Model 3",
+        "variant": "Digital"
+      }
+    ],
+    "ELX_CCE22M2": [
+      {
+        "other": "ELX_CCE22M1",
+        "matched": 8,
+        "firstCount": 11,
+        "secondCount": 11,
+        "coverage": 0.727,
+        "label": "Shared questions",
+        "otherName": "Final CCE 2022.pdf — Model 1",
+        "variant": "Digital"
+      },
+      {
+        "other": "ELX_CCE22M3",
+        "matched": 8,
+        "firstCount": 11,
+        "secondCount": 11,
+        "coverage": 0.727,
+        "label": "Shared questions",
+        "otherName": "Final CCE 2022.pdf — Model 3",
+        "variant": "Digital"
+      }
+    ],
+    "ELX_CCE22M3": [
+      {
+        "other": "ELX_CCE22M1",
+        "matched": 8,
+        "firstCount": 11,
+        "secondCount": 11,
+        "coverage": 0.727,
+        "label": "Shared questions",
+        "otherName": "Final CCE 2022.pdf — Model 1",
+        "variant": "Digital"
+      },
+      {
+        "other": "ELX_CCE22M2",
+        "matched": 8,
+        "firstCount": 11,
+        "secondCount": 11,
+        "coverage": 0.727,
+        "label": "Shared questions",
+        "otherName": "Final CCE 2022.pdf — Model 2",
+        "variant": "Digital"
+      }
+    ],
+    "MAT2025": [
+      {
+        "other": "MAT2026",
+        "matched": 74,
+        "firstCount": 75,
+        "secondCount": 75,
+        "coverage": 0.987,
+        "label": "Almost identical",
+        "otherName": "Final 2026.pdf",
+        "variant": "Digital"
+      }
+    ],
+    "MAT2026": [
+      {
+        "other": "MAT2025",
+        "matched": 74,
+        "firstCount": 75,
+        "secondCount": 75,
+        "coverage": 0.987,
+        "label": "Almost identical",
+        "otherName": "Final 2025 .pdf",
+        "variant": "Digital"
+      }
+    ],
+    "MIDPDF015": [
+      {
+        "other": "MIDPDF014",
+        "matched": 30,
+        "firstCount": 30,
+        "secondCount": 30,
+        "coverage": 1.0,
+        "label": "Same question set",
+        "otherName": "Solution Midterm_Model 2_Energy Issue_2024-25 — Prof. Dr. Magdi El-Saadawi",
+        "variant": "PDF question stems"
+      }
+    ],
+    "MIDPDF014": [
+      {
+        "other": "MIDPDF015",
+        "matched": 30,
+        "firstCount": 30,
+        "secondCount": 30,
+        "coverage": 1.0,
+        "label": "Same question set",
+        "otherName": "Solution Midterm_Model 1_Energy Issue_2024-25 — Prof. Dr. Magdi El-Saadawi",
+        "variant": "PDF question stems"
+      }
+    ],
+    "MIDPDF018": [
+      {
+        "other": "MIDPDF016",
+        "matched": 30,
+        "firstCount": 30,
+        "secondCount": 30,
+        "coverage": 1.0,
+        "label": "Same question set",
+        "otherName": "Midterm_Model 2_Solution_Energy Issue_2023 — Prof. Dr. Magdi El-Saadawi",
+        "variant": "PDF question stems"
+      }
+    ],
+    "MIDPDF016": [
+      {
+        "other": "MIDPDF018",
+        "matched": 30,
+        "firstCount": 30,
+        "secondCount": 30,
+        "coverage": 1.0,
+        "label": "Same question set",
+        "otherName": "Midterm_Model 1_Solution_Energy Issue_2023 — Prof. Dr. Magdi El-Saadawi",
+        "variant": "PDF question stems"
+      }
+    ],
+    "MIDPDF038": [
+      {
+        "other": "MIDPDF041",
+        "matched": 15,
+        "firstCount": 15,
+        "secondCount": 15,
+        "coverage": 1.0,
+        "label": "Same question set",
+        "otherName": "Mid-term Exam model 2 Answer — Dr. Mohamed Gamal",
+        "variant": "PDF question stems"
+      },
+      {
+        "other": "MIDPDF039",
+        "matched": 13,
+        "firstCount": 15,
+        "secondCount": 14,
+        "coverage": 0.929,
+        "label": "Almost identical",
+        "otherName": "Mid 2023 (Electronics) model1 answer — Dr. Mohamed Gamal",
+        "variant": "PDF question stems"
+      },
+      {
+        "other": "MIDPDF040",
+        "matched": 13,
+        "firstCount": 15,
+        "secondCount": 14,
+        "coverage": 0.929,
+        "label": "Almost identical",
+        "otherName": "Electronics model 2 Answer-1 — Dr. Mohamed Gamal",
+        "variant": "PDF question stems"
+      }
+    ],
+    "MIDPDF041": [
+      {
+        "other": "MIDPDF038",
+        "matched": 15,
+        "firstCount": 15,
+        "secondCount": 15,
+        "coverage": 1.0,
+        "label": "Same question set",
+        "otherName": "Mid-term Exam model 1 Answer — Dr. Mohamed Gamal",
+        "variant": "PDF question stems"
+      },
+      {
+        "other": "MIDPDF039",
+        "matched": 13,
+        "firstCount": 15,
+        "secondCount": 14,
+        "coverage": 0.929,
+        "label": "Almost identical",
+        "otherName": "Mid 2023 (Electronics) model1 answer — Dr. Mohamed Gamal",
+        "variant": "PDF question stems"
+      },
+      {
+        "other": "MIDPDF040",
+        "matched": 13,
+        "firstCount": 15,
+        "secondCount": 14,
+        "coverage": 0.929,
+        "label": "Almost identical",
+        "otherName": "Electronics model 2 Answer-1 — Dr. Mohamed Gamal",
+        "variant": "PDF question stems"
+      }
+    ],
+    "MIDPDF040": [
+      {
+        "other": "MIDPDF039",
+        "matched": 14,
+        "firstCount": 14,
+        "secondCount": 14,
+        "coverage": 1.0,
+        "label": "Same question set",
+        "otherName": "Mid 2023 (Electronics) model1 answer — Dr. Mohamed Gamal",
+        "variant": "PDF question stems"
+      },
+      {
+        "other": "MIDPDF038",
+        "matched": 13,
+        "firstCount": 14,
+        "secondCount": 15,
+        "coverage": 0.929,
+        "label": "Almost identical",
+        "otherName": "Mid-term Exam model 1 Answer — Dr. Mohamed Gamal",
+        "variant": "PDF question stems"
+      },
+      {
+        "other": "MIDPDF041",
+        "matched": 13,
+        "firstCount": 14,
+        "secondCount": 15,
+        "coverage": 0.929,
+        "label": "Almost identical",
+        "otherName": "Mid-term Exam model 2 Answer — Dr. Mohamed Gamal",
+        "variant": "PDF question stems"
+      }
+    ],
+    "MIDPDF039": [
+      {
+        "other": "MIDPDF040",
+        "matched": 14,
+        "firstCount": 14,
+        "secondCount": 14,
+        "coverage": 1.0,
+        "label": "Same question set",
+        "otherName": "Electronics model 2 Answer-1 — Dr. Mohamed Gamal",
+        "variant": "PDF question stems"
+      },
+      {
+        "other": "MIDPDF038",
+        "matched": 13,
+        "firstCount": 14,
+        "secondCount": 15,
+        "coverage": 0.929,
+        "label": "Almost identical",
+        "otherName": "Mid-term Exam model 1 Answer — Dr. Mohamed Gamal",
+        "variant": "PDF question stems"
+      },
+      {
+        "other": "MIDPDF041",
+        "matched": 13,
+        "firstCount": 14,
+        "secondCount": 15,
+        "coverage": 0.929,
+        "label": "Almost identical",
+        "otherName": "Mid-term Exam model 2 Answer — Dr. Mohamed Gamal",
+        "variant": "PDF question stems"
+      }
+    ]
+  },
+  "pairs": [
+    {
+      "a": "ELE2026",
+      "b": "M12026",
+      "shared": 25,
+      "a_count": 45,
+      "b_count": 25,
+      "classification": "Almost identical",
+      "origin": "Digital"
+    },
+    {
+      "a": "ELE2026",
+      "b": "M22026",
+      "shared": 25,
+      "a_count": 45,
+      "b_count": 25,
+      "classification": "Almost identical",
+      "origin": "Digital"
+    },
+    {
+      "a": "ELE2026",
+      "b": "FINAELE",
+      "shared": 20,
+      "a_count": 45,
+      "b_count": 20,
+      "classification": "Almost identical",
+      "origin": "Digital"
+    },
+    {
+      "a": "M12026",
+      "b": "M22026",
+      "shared": 25,
+      "a_count": 25,
+      "b_count": 25,
+      "classification": "Same question set",
+      "origin": "Digital"
+    },
+    {
+      "a": "ELE26",
+      "b": "FINAL26",
+      "shared": 50,
+      "a_count": 51,
+      "b_count": 51,
+      "classification": "Almost identical",
+      "origin": "Digital"
+    },
+    {
+      "a": "ELX_CCE22M1",
+      "b": "ELX_CCE22M2",
+      "shared": 8,
+      "a_count": 11,
+      "b_count": 11,
+      "classification": "Shared questions",
+      "origin": "Digital"
+    },
+    {
+      "a": "ELX_CCE22M1",
+      "b": "ELX_CCE22M3",
+      "shared": 8,
+      "a_count": 11,
+      "b_count": 11,
+      "classification": "Shared questions",
+      "origin": "Digital"
+    },
+    {
+      "a": "ELX_CCE22M2",
+      "b": "ELX_CCE22M3",
+      "shared": 8,
+      "a_count": 11,
+      "b_count": 11,
+      "classification": "Shared questions",
+      "origin": "Digital"
+    },
+    {
+      "a": "MAT2025",
+      "b": "MAT2026",
+      "shared": 74,
+      "a_count": 75,
+      "b_count": 75,
+      "classification": "Almost identical",
+      "origin": "Digital"
+    },
+    {
+      "a": "MIDPDF015",
+      "b": "MIDPDF014",
+      "shared": 30,
+      "a_count": 30,
+      "b_count": 30,
+      "classification": "Same question set",
+      "origin": "PDF question stems"
+    },
+    {
+      "a": "MIDPDF018",
+      "b": "MIDPDF016",
+      "shared": 30,
+      "a_count": 30,
+      "b_count": 30,
+      "classification": "Same question set",
+      "origin": "PDF question stems"
+    },
+    {
+      "a": "MIDPDF038",
+      "b": "MIDPDF041",
+      "shared": 15,
+      "a_count": 15,
+      "b_count": 15,
+      "classification": "Same question set",
+      "origin": "PDF question stems"
+    },
+    {
+      "a": "MIDPDF038",
+      "b": "MIDPDF040",
+      "shared": 13,
+      "a_count": 15,
+      "b_count": 14,
+      "classification": "Almost identical",
+      "origin": "PDF question stems"
+    },
+    {
+      "a": "MIDPDF038",
+      "b": "MIDPDF039",
+      "shared": 13,
+      "a_count": 15,
+      "b_count": 14,
+      "classification": "Almost identical",
+      "origin": "PDF question stems"
+    },
+    {
+      "a": "MIDPDF041",
+      "b": "MIDPDF040",
+      "shared": 13,
+      "a_count": 15,
+      "b_count": 14,
+      "classification": "Almost identical",
+      "origin": "PDF question stems"
+    },
+    {
+      "a": "MIDPDF041",
+      "b": "MIDPDF039",
+      "shared": 13,
+      "a_count": 15,
+      "b_count": 14,
+      "classification": "Almost identical",
+      "origin": "PDF question stems"
+    },
+    {
+      "a": "MIDPDF040",
+      "b": "MIDPDF039",
+      "shared": 14,
+      "a_count": 14,
+      "b_count": 14,
+      "classification": "Same question set",
+      "origin": "PDF question stems"
+    }
+  ],
+  "summary": {
+    "digitalExams": 52,
+    "digitalQuestions": 1668,
+    "midtermPDFs": 41,
+    "sourceLibraryFiles": 45,
+    "sourceLibraryPages": 208
+  }
+}

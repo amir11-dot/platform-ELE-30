@@ -1,0 +1,24 @@
+{
+  "brand": "ELE 30s (Normal One Exam Studio)",
+  "updated": "2026-12-30",
+  "terms": 8,
+  "activeTerm": "1st Term 1 (6 courses)",
+  "digitalExams": 85,
+  "totalQuestions": 2213,
+  "gradedQuestions": 2194,
+  "ungradedFlaggedQuestions": 19,
+  "trueFalseQuestionsVerifiedOrder": 24,
+  "trueFalseOrderRule": "Choice A = True, Choice B = False (locked in data and app.js)",
+  "energyBankAdded": 102,
+  "addedMidtermExams": 20,
+  "addedMidtermQuestions": 239,
+  "addedSvgDiagrams": 39,
+  "remainingScannedPdfCards": [
+    "MIDPDF026 (Circuits 1 Midterm 2024)",
+    "MIDPDF035 (Electronics Midterm 2022)"
+  ],
+  "orderLockedQuestions": 163,
+  "metaChoiceRearrangedCount": 8,
+  "metaChoiceOrderRule": "Both A&B / Both+Neither at C (or D if standalone combo); All / None / Any / Not applicable / Neither / Nothing at D; locked against shuffling in app.js",
+  "flaggedKeyDiscrepancy": "MAT24-Q2-20 marks D (Any of the above) for photon detection; MAT25-Q2-19 & MAT26-Q1-19 mark A (Photoconductive cell)"
+}

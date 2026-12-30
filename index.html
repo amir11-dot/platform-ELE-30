@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><script>try{document.documentElement.dataset.theme=localStorage.getItem("normalone_color_theme")==="dark"?"dark":"light";}catch{document.documentElement.dataset.theme="light";}</script><title>ELE 30s — Study Dashboard</title>
+<link rel="stylesheet" href="style.css"><script>window.MathJax={tex:{inlineMath:[["$","$"],["\\(","\\)"]],displayMath:[["$$","$$"]],packages:{'[+]':['ams']}},svg:{fontCache:'global'},startup:{typeset:false}};</script>
+<script defer src="assets/mathjax.js"></script><script defer src="questions.js"></script><script defer src="energy_midterms_2023_2024.js"></script><script defer src="additional_verified_midterms.js"></script><script defer src="circuits_midterm_2023.js"></script><script defer src="electronics_midterm2023.js"></script><script defer src="energy_midterm2026.js"></script><script defer src="energy_midterm_zeinab_2025.js"></script><script defer src="math_midterm_2027.js"></script><script defer src="electronics_midterm_2026.js"></script><script defer src="materials_midterm_2024.js"></script><script defer src="midterm_library.js"></script><script defer src="midterm_quizdata.js"></script><script defer src="duplicate_audit.js"></script><script defer src="circuit_diagrams.js"></script><script defer src="thermo_questions.js"></script><script defer src="thermo_diagrams.js"></script><script defer src="materials_questions.js"></script><script defer src="materials_diagrams.js"></script><script defer src="electronics_questions.js"></script><script defer src="electronics_diagrams.js"></script><script defer src="added_midterms_diagrams.js"></script>
+<script defer src="added_midterms_math3.js"></script>
+<script defer src="added_midterms_circuits.js"></script>
+<script defer src="added_midterms_thermo.js"></script>
+<script defer src="added_midterms_electronics.js"></script>
+<script defer src="energy_bank_102.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<div class="noise"></div><header class="topbar"><div class="top-left"><button id="sidebarToggle" class="sidebar-toggle" type="button" aria-label="Open course navigation" aria-controls="courseSidebar" aria-expanded="false">☰</button><button id="siteBack" class="site-back" type="button" aria-label="Go back to previous page" title="Previous page" hidden>← Back</button><a href="#" class="brand" id="brand"><span class="brand-icon ele-badge">ELE</span><span>ELE 30s <small>NORMAL ONE · EXAM STUDIO</small></span></a></div><div class="topright"><span class="top-chip offline-chip"><span class="live-dot"></span> OFFLINE EXAMS</span><button id="themeToggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false" title="Toggle light and dark mode"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">Dark mode</span></button></div></header>
+<div class="site-layout">
+  <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+  <aside class="site-sidebar" id="courseSidebar" aria-label="Main navigation">
+    <div class="sidebar-top"><div><span class="sidebar-kicker">ELECTRICAL ENGINEERING</span><strong>ELE 30s</strong></div><button id="sidebarClose" class="sidebar-close" type="button" aria-label="Close navigation">×</button></div>
+    <div class="sidebar-group-label">GENERAL</div>
+    <nav class="sidebar-nav" aria-label="Dashboard and academic terms">
+      <button type="button" class="sidebar-item active" data-site-section="dashboard" aria-current="page"><span class="sidebar-icon">▦</span><span>Dashboard</span><span class="sidebar-arrow">›</span></button>
+      <div class="sidebar-group-label sidebar-courses-label">ACADEMIC TERMS · 8 SECTIONS</div>
+      <div id="sidebarTerms" class="sidebar-terms"></div>
+    </nav>
+    <div class="sidebar-spacer"></div>
+    <div class="sidebar-credit">ELE 30s · Made by <strong>Amir Hamdi</strong></div>
+  </aside>
+  <div class="site-main">
+    <main id="screen" class="wrap"></main>
+    <footer class="footer"><span>© ELE 30s · Normal One Exam Studio</span><span>made by Amir Hamdi</span></footer>
+  </div>
+</div>
+<div class="overlay hide" id="confirmOverlay"><div class="dialog"><div class="dialog-symbol">!</div><h3 id="dialogTitle">Submit your exam?</h3><p id="dialogText"></p><div class="dialog-actions"><button class="btn secondary" id="cancelDialog">Keep solving</button><button class="btn primary" id="acceptDialog">Submit exam</button></div></div></div>
+<div class="overlay hide" id="timerOverlay" role="dialog" aria-modal="true" aria-labelledby="timerTitle">
+  <div class="dialog timer-dialog">
+    <div class="dialog-symbol">◷</div>
+    <h3 id="timerTitle">Choose your exam timer</h3>
+    <p id="timerIntro">Choose the countdown or an unlimited study session.</p>
+    <div class="time-inputs" id="timeInputs">
+      <label class="time-field">Hours<input id="timerHours" type="number" inputmode="numeric" min="0" max="9999" step="1" value="3"></label>
+      <label class="time-field">Minutes<input id="timerMinutes" type="number" inputmode="numeric" min="0" max="59" step="1" value="0"></label>
+      <label class="time-field">Seconds<input id="timerSeconds" type="number" inputmode="numeric" min="0" max="59" step="1" value="0"></label>
+    </div>
+    <label class="untimed-choice"><input type="checkbox" id="timerUnlimited"> No time limit (untimed practice)</label>
+    <div id="timerError" class="form-error" role="alert"></div>
+    <div class="dialog-actions"><button class="btn secondary" id="timerCancel">Cancel</button><button class="btn primary" id="timerConfirm">Start exam →</button></div>
+  </div>
+</div>
+</body></html>
