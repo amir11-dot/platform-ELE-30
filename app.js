@@ -156,6 +156,36 @@ const COURSE_DETAILS={
   materials:{kicker:'05 / ELECTRICAL MATERIALS',copy:'Conductors · Dielectrics · Semiconductors · Magnetics',accent:'var(--violet)'},
   electronics:{kicker:'06 / ELECTRONICS',copy:'PN junctions · Rectifiers · Zener · BJT · FET',accent:'var(--ele-rose)'}
 };
+// Ordered sections shown inside every course.
+// To add a new section in the future (e.g., quizzes, sheets, labs, practicals),
+// append one object below and return its id from paperSection(p).
+const COURSE_SECTIONS=[
+  {id:'finals',number:'01',label:'Final Exam',heading:'Final exams',icon:'★',accent:'var(--ele-blue)',desc:'Past final exam papers organized newest first with full auto-grading.',emptyText:'No final exams uploaded for this course yet.'},
+  {id:'midterms',number:'02',label:'Midterm Exam',heading:'Midterm exams',icon:'◷',accent:'var(--ele-amber)',desc:'Digital midterm papers and scanned PDF archives ready for timed practice.',emptyText:'No midterm exams uploaded for this course yet.'}
+];
+function sectionMeta(id){return COURSE_SECTIONS.find(s=>s.id===id)||null;}
+function isValidCourseTab(tab){return tab===''||tab==='bank'||!!sectionMeta(tab);}
+// External links displayed in the "Important Links" section on the Home page.
+// To add a new link later, append one object below (set icon:'drive' for the Drive icon, or any symbol/emoji).
+const IMPORTANT_LINKS=[
+  {
+    title:'Our Drive',
+    subtitle:'Shared Google Drive folder for course files, slides, and resources.',
+    url:'https://drive.google.com/drive/folders/111zS_EN7BsglPc33WERLsQohoEKhicpL',
+    tag:'Google Drive',
+    icon:'drive',
+    accent:'var(--ele-blue)'
+  }
+];
+function importantLinkIconHTML(icon){
+  if(icon==='drive'){
+    return `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8.9 3.95 L15.1 3.95 L21.3 14.69 L15.1 14.69 Z"/><path d="M8.9 3.95 L12.0 9.32 L5.8 20.06 L2.7 14.69 Z"/><path d="M8.9 14.69 L21.3 14.69 L18.2 20.06 L5.8 20.06 Z"/></svg>`;
+  }
+  return esc(icon||'↗');
+}
+function linkHostLabel(url){
+  try{return new URL(url).hostname.replace(/^www\./i,'');}catch{return 'External link';}
+}
 let selectedTerm='y1t1';
 const expandedTerms=new Set(['y1t1']);
 function termOfCourse(course){return TERMS.find(t=>t.courses.includes(course))||TERMS[0];}
@@ -211,8 +241,6 @@ function courseCardTileHTML(cid){
     <span class="dashboard-card-heading">${esc(det.kicker)}</span>
     <strong>${esc(name)}</strong>
     <span class="dashboard-card-copy">${esc(det.copy)}</span>
-    <div class="course-mini-label"><span>${st.done} / ${st.playable} sets done</span><span>${st.pct}%</span></div>
-    <div class="course-mini-progress" aria-hidden="true"><i style="width:${st.pct}%"></i></div>
     <span class="dashboard-card-bottom"><span>${st.papers} exams <span class="inline-dot">·</span> ${st.qCount} questions</span><b>Open course →</b></span>
   </button>`;
 }
@@ -268,7 +296,7 @@ function renderTermView(){
   attach('[data-open-term]',e=>navigateTerm(e.currentTarget.dataset.openTerm));
 }
 
-const courseTab=Object.fromEntries(Object.keys(COURSE_META).map(c=>[c,'finals']));
+const courseTab=Object.fromEntries(Object.keys(COURSE_META).map(c=>[c,'']));
 let bankSearch='',bankView='all',bankPage=0,bankMathPart='all';
 let bankStatus={};try{bankStatus=JSON.parse(localStorage.getItem('normalone_bank_status_v1')||'{}')||{};}catch{}
 let pdfTimerInterval=null,pdfPaper=null,pdfAnswers={},pdfDeadline=null,pdfSubmitted=null,pdfQuestionCount=0,pdfMarks={},pdfNotes={},pdfDurationMs=null,pdfFilter='all';
@@ -376,7 +404,8 @@ function relatedExamInfo(id){ return ''; }
 // Saved answers and the original exam data remain in localStorage.
 const NAV_MARKER = 'normal-one-math3-navigation-v1';
 function navSnapshot() {
-  return {site:NAV_MARKER, view, selectedPart, selectedCourse, selectedTerm, exam:currentExam,
+  return {site:NAV_MARKER, view, selectedPart, selectedCourse, selectedTerm,
+    courseTab:COURSE_META[selectedCourse]?(courseTab[selectedCourse]||''):'', exam:currentExam,
     atIndex, reviewFilter};
 }
 function updateBackButton() {
@@ -403,6 +432,7 @@ function restoreRoute(state) {
   selectedPart=['F','D','S'].includes(state.selectedPart)?state.selectedPart:'F';
   selectedTerm=TERMS.some(t=>t.id===state.selectedTerm)?state.selectedTerm:'y1t1';
   selectedCourse=['dashboard','term','math3','energy','circuits','thermo','materials','electronics'].includes(state.selectedCourse)?state.selectedCourse:'dashboard';
+  if(COURSE_META[selectedCourse]){courseTab[selectedCourse]=typeof state.courseTab==='string'&&isValidCourseTab(state.courseTab)?state.courseTab:'';}
   reviewFilter=['all','correct','wrong','empty'].includes(state.reviewFilter)?state.reviewFilter:'all';
   const e=EXAMS.find(ex=>ex.id===state.exam);
   if(!e || (state.view!=='exam' && state.view!=='results')) {
@@ -535,7 +565,7 @@ function toggleSidebar(open){
 }
 function navigateCourse(course){
   if(!['dashboard','term','math3','energy','circuits','thermo','materials','electronics'].includes(course))return;
-  const go=()=>{selectedCourse=course;home();saveRoute();toggleSidebar(false);window.scrollTo({top:0,behavior:'instant'});};
+  const go=()=>{selectedCourse=course;if(COURSE_META[course])courseTab[course]='';home();saveRoute();toggleSidebar(false);window.scrollTo({top:0,behavior:'instant'});};
   if(view==='exam' && attempt && !attempt.submitted){
     showDialog('Leave the exam?', 'Your answers are saved. If you started a timer, it will continue running.',go,'Leave exam');
     return;
@@ -605,6 +635,33 @@ function home() {
           <span class="term-card-foot"><span>${has?`${t.courses.length} courses · ${tp} papers`:'0 courses'}</span><b>${has?'Open →':'Preview →'}</b></span>
         </button>`;
       }).join('')}</div>
+      <section class="important-links-section" id="importantLinksSec" aria-labelledby="importantLinksTitle">
+        <div class="dash-section-head">
+          <div><span class="eyebrow">QUICK ACCESS</span><h2 id="importantLinksTitle">Important Links</h2><p>Direct links to shared folders and useful resources for the batch.</p></div>
+          <span class="dash-section-count">${String(IMPORTANT_LINKS.length).padStart(2,'0')} ${IMPORTANT_LINKS.length===1?'LINK':'LINKS'}</span>
+        </div>
+        <div class="important-links-grid">
+          ${IMPORTANT_LINKS.map(item=>`
+            <a class="important-link-card" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer" style="--link-accent:${item.accent||'var(--ele-blue)'}">
+              <div class="important-link-top">
+                <span class="important-link-icon">${importantLinkIconHTML(item.icon)}</span>
+                <span class="important-link-pill">${esc(item.tag||'Link')}</span>
+              </div>
+              <strong>${esc(item.title)}</strong>
+              <span class="important-link-desc">${esc(item.subtitle||'')}</span>
+              <span class="important-link-foot"><span>${esc(linkHostLabel(item.url))}</span><b>Open link ↗</b></span>
+            </a>`).join('')}
+          <div class="important-link-card is-soon" aria-label="More links coming soon">
+            <div class="important-link-top">
+              <span class="important-link-icon">+</span>
+              <span class="important-link-pill">Soon</span>
+            </div>
+            <strong>More links</strong>
+            <span class="important-link-desc">Ready for future links such as channels, playlists, or reference sheets.</span>
+            <span class="important-link-foot"><span>Ready to expand</span><b>Coming soon</b></span>
+          </div>
+        </div>
+      </section>
       <div class="dash-features">
         <div class="dash-feature"><span>◷</span><div><strong>Flexible Exam Timer</strong><p>Timed countdowns, mid-exam adjustments, or untimed study sessions saved automatically.</p></div></div>
         <div class="dash-feature"><span>◇</span><div><strong>Vector Schematics &amp; Math</strong><p>Offline MathJax equations and dark/light-adaptive SVG circuit, thermo &amp; calculus plots.</p></div></div>
@@ -659,8 +716,8 @@ function home() {
 }
 
 
-// Course library: Finals and Midterms are separate exam sections; the third tab
-// provides a course-specific question bank, using only actual digital questions.
+// Course library: Ordered course sections driven by COURSE_SECTIONS
+// (01 Final Exam, 02 Midterm Exam, ready for future sections), plus Question Bank.
 function courseOfPaper(id){
   return isEnergyExam(id)?'energy':isCircuitExam(id)?'circuits':isThermoExam(id)?'thermo':isMaterialsExam(id)?'materials':isElectronicsExam(id)?'electronics':'math3';
 }
@@ -696,38 +753,129 @@ function bankResourceCard(b){const icon=b.kind==='pdf'?'PDF':b.kind==='link'?'LI
 function renderCoursePortal(){
   const course=selectedCourse,meta=COURSE_META[course];if(!meta){selectedCourse='dashboard';home();return;}
   clearInterval(pdfTimerInterval);pdfTimerInterval=null;
+  const term=termOfCourse(course);
   const papers=BASE_EXAMS.filter(p=>courseOfPaper(p.id)===course&&visibleExamSource(p));
-  const finals=papers.filter(p=>paperSection(p)==='finals');
-  const mids=papers.filter(p=>paperSection(p)==='midterms');
   const practice=papers.filter(p=>paperSection(p)==='practice');
   const sources=VISIBLE_MIDTERM_PDFS.filter(p=>p.course===course);
+  const bankFiles=SOURCE_BANK_FILES.filter(b=>b.course===course);
   const bank=bankQuestions(course);
-  const tab=courseTab[course]||'finals';
-  const counts={finals:finals.length,midterms:mids.length+sources.length,bank:bank.length};
+  const hasBank=bank.length>0||practice.length>0||bankFiles.length>0;
+  const secList=COURSE_SECTIONS.map(sec=>{
+    const secPapers=papers.filter(p=>paperSection(p)===sec.id);
+    const secPdfs=sec.id==='midterms'?sources:[];
+    const qCount=secPapers.reduce((s,p)=>s+Q.filter(q=>q.exam===p.id).length,0);
+    const done=secPapers.filter(p=>EXAMS.some(ex=>ex.paperId===p.id&&!!read(ex.id)?.submitted)).length;
+    const total=secPapers.length+secPdfs.length;
+    const pct=secPapers.length?Math.round(100*done/secPapers.length):0;
+    return {...sec,papers:secPapers,pdfs:secPdfs,qCount,done,total,pct};
+  });
+  const totalExamPapers=secList.reduce((s,sec)=>s+sec.total,0);
+  const rawTab=courseTab[course]||'';
+  const tab=isValidCourseTab(rawTab)?rawTab:'';
+  const activeSec=tab&&tab!=='bank'?secList.find(s=>s.id===tab):null;
+  const crumbTail=activeSec?`<button type="button" data-course-tab="">${esc(meta[0])}</button><span>›</span><strong>${esc(activeSec.label)}</strong>`:
+    tab==='bank'?`<button type="button" data-course-tab="">${esc(meta[0])}</button><span>›</span><strong>Question Bank</strong>`:
+    `<strong>${esc(meta[0])}</strong>`;
   root.innerHTML=`
-    <div class="course-breadcrumb"><button type="button" data-open-course="dashboard">Dashboard</button><span>›</span><button type="button" data-open-term="${esc(termOfCourse(course).id)}">${esc(termOfCourse(course).name)}</button><span>›</span><strong>${esc(meta[0])}</strong></div>
-    <section class="library-hero"><div><div class="eyebrow">ELE 30s · ${esc(termOfCourse(course).name.toUpperCase())} / COURSE LIBRARY</div><h1>${esc(meta[0])} <span class="library-icon">${meta[1]}</span></h1><p>${esc(meta[2])}</p></div><div class="library-total"><strong>${counts.finals+counts.midterms}</strong><span>Exam papers</span></div></section>
-    <div class="library-tabs" role="tablist" aria-label="Course exam sections">${[['finals','1 · Finals'],['midterms','2 · Midterms'],['bank','Question bank']].map(([id,label])=>`<button type="button" role="tab" aria-selected="${tab===id}" class="library-tab ${tab===id?'active':''}" data-course-tab="${id}"><span>${label}</span><b>${counts[id]}</b></button>`).join('')}</div>
-    <div id="libraryPanel" role="tabpanel"></div>`;
-  $('#libraryPanel').innerHTML=tab==='finals'?`
-    <div class="section-title course-exam-heading"><h3>Final exams</h3><span>${finals.length} digital papers · newest first</span></div>
-    ${course==='math3'?`<div class="course-filters" role="group">${MATH_FILTERS.map(f=>`<button type="button" data-part="${f.id}" class="course-filter ${selectedPart===f.id?'active':''}">${esc(f.label)}</button>`).join('')}</div>`:''}
-    <div class="exam-grid">${finals.map(p=>latestExamEntry(p)).filter(Boolean).filter(ex=>course!=='math3'||selectedPart==='F'||!!Q.find(q=>q.exam===ex.paperId&&q.part===(selectedPart==='D'?PARTS[0].part:PARTS[1].part))).map(ex=>{
-      const variant=course==='math3'&&selectedPart!=='F'?EXAMS.find(x=>x.paperId===ex.paperId&&x.partId===selectedPart)||ex:ex;
-      return courseCard(variant,'digital');}).join('')}</div>`:
-  tab==='midterms'?`
-    <div class="section-title course-exam-heading"><h3>Midterm exams</h3><span>${mids.length} digital MCQ exams${sources.length?` · ${sources.length} scanned PDF${sources.length===1?'':'s'} below`:''}</span></div>
-    <div class="exam-grid">${mids.map(p=>({year:examYear(p),html:courseCard(latestExamEntry(p),'digital')})).sort((a,b)=>b.year-a.year).map(x=>x.html).join('')||'<p>No digital midterm exams uploaded yet.</p>'}</div>
-    ${sources.length?`<details class="scanned-pdf-drawer"><summary><span>Scanned PDFs awaiting clear screenshots (${sources.length})</span><small>Open offline · click to expand ▾</small></summary><div class="drawer-body"><div class="exam-grid">${sources.sort((a,b)=>b.year-a.year).map(docCard).join('')}</div></div></details>`:''}`:
-   `<div class="section-title course-exam-heading"><h3>Question bank</h3><span>${bank.length} unique verified-key questions</span></div>
-    <p class="library-help">Practice questions collected from the existing digital exams. Answers are hidden until you reveal them. Mark questions as finished or for review; your marks are saved in this browser.</p>
-    <div id="questionBankArea"></div>
-    ${practice.length?`<div class="section-title course-exam-heading bank-collections"><h3>Additional practice collections</h3></div><div class="exam-grid">${practice.map(p=>courseCard(latestExamEntry(p),'digital')).join('')}</div>`:''}
-    ${SOURCE_BANK_FILES.filter(b=>b.course===course).length?`<div class="section-title course-exam-heading bank-collections"><h3>Uploaded question-bank documents</h3></div><div class="bank-resources">${SOURCE_BANK_FILES.filter(b=>b.course===course).map(bankResourceCard).join('')}</div>`:''}`;
+    <div class="course-breadcrumb"><button type="button" data-open-course="dashboard">Dashboard</button><span>›</span><button type="button" data-open-term="${esc(term.id)}">${esc(term.name)}</button><span>›</span>${crumbTail}</div>
+    <section class="library-hero"><div><div class="eyebrow">ELE 30s · ${esc(term.name.toUpperCase())} / COURSE LIBRARY</div><h1>${esc(meta[0])} <span class="library-icon">${meta[1]}</span></h1><p>${esc(meta[2])}</p></div><div class="library-total"><strong>${totalExamPapers}</strong><span>Exam papers</span></div></section>
+    <div id="libraryPanel"></div>`;
+  if(!tab){
+    const secCountLabel=String(secList.length).padStart(2,'0')+' '+(secList.length===1?'SECTION':'SECTIONS');
+    $('#libraryPanel').innerHTML=`
+      <div class="dash-section-head course-sections-head">
+        <div><span class="eyebrow">${esc(meta[0].toUpperCase())} · SECTIONS</span><h2>Course sections</h2><p>Select a section to open its exams. More sections will be added here in the future.</p></div>
+        <span class="dash-section-count">${secCountLabel}</span>
+      </div>
+      <div class="course-section-grid">
+        ${secList.map(sec=>{
+          const has=sec.total>0;
+          const paperLabel=sec.pdfs.length?`${sec.papers.length} digital · ${sec.pdfs.length} PDF`:`${sec.total} ${sec.total===1?'paper':'papers'}`;
+          return `<button type="button" class="course-section-card ${has?'is-active':''}" data-course-tab="${esc(sec.id)}" style="--section-accent:${sec.accent}">
+            <div class="section-card-top">
+              <div class="section-card-badges"><span class="section-num">${esc(sec.number)}</span><span class="section-icon" aria-hidden="true">${sec.icon}</span></div>
+              <span class="section-status-pill">${has?'Active':'Empty'}</span>
+            </div>
+            <strong>${esc(sec.label)}</strong>
+            <span class="section-card-desc">${esc(sec.desc)}</span>
+            <span class="section-card-foot"><span>${paperLabel}${sec.qCount?` <span class="inline-dot">·</span> ${sec.qCount} questions`:''}</span><b>Open ${esc(sec.label)} →</b></span>
+          </button>`;
+        }).join('')}
+        <div class="course-section-card is-soon" aria-label="More sections coming soon">
+          <div class="section-card-top">
+            <div class="section-card-badges"><span class="section-num">+</span></div>
+            <span class="section-status-pill">Soon</span>
+          </div>
+          <strong>More sections</strong>
+          <span class="section-card-desc">Reserved for future additions such as quizzes, sheets, summaries, or lab packs.</span>
+          <span class="section-card-foot"><span>Ready for future uploads</span><b>Coming soon</b></span>
+        </div>
+      </div>
+      ${hasBank?`
+        <button type="button" class="bank-portal-strip" data-course-tab="bank">
+          <span class="bank-portal-icon" aria-hidden="true">▤</span>
+          <span class="bank-portal-text">
+            <strong>Question Bank &amp; Practice</strong>
+            <small>${bank.length} unique verified MCQs${practice.length?` · ${practice.length} practice ${practice.length===1?'set':'sets'}`:''}${bankFiles.length?` · ${bankFiles.length} uploaded ${bankFiles.length===1?'resource':'resources'}`:''}</small>
+          </span>
+          <span class="bank-portal-cta">Open →</span>
+        </button>`:''}`;
+  } else {
+    const switcher=`<div class="library-tabs section-switcher" role="tablist" aria-label="Course sections">
+      <button type="button" class="library-tab section-back-tab" data-course-tab="">← All sections</button>
+      ${secList.map(sec=>`<button type="button" role="tab" aria-selected="${tab===sec.id}" class="library-tab ${tab===sec.id?'active':''}" data-course-tab="${esc(sec.id)}"><span>${esc(sec.number)} · ${esc(sec.label)}</span><b>${sec.total}</b></button>`).join('')}
+      ${tab==='bank'?`<button type="button" role="tab" aria-selected="true" class="library-tab active" data-course-tab="bank"><span>Question Bank</span><b>${bank.length}</b></button>`:''}
+    </div>`;
+    const sectionProgressHTML=sec=>sec.papers.length?`<div class="content-progress" style="--section-accent:${sec.accent}" aria-label="${esc(sec.label)} progress">
+      <div class="content-progress-top">
+        <strong>${esc(sec.label)} progress</strong>
+        <span>${sec.done} / ${sec.papers.length} ${sec.pdfs.length?'digital ':''}${sec.papers.length===1?'exam':'exams'} completed <b>${sec.pct}%</b></span>
+      </div>
+      <div class="content-progress-track" role="progressbar" aria-valuenow="${sec.pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${sec.pct}%"></i></div>
+    </div>`:'';
+    let body='';
+    if(activeSec && activeSec.id==='finals'){
+      const cards=activeSec.papers.map(p=>latestExamEntry(p)).filter(Boolean).filter(ex=>course!=='math3'||selectedPart==='F'||!!Q.find(q=>q.exam===ex.paperId&&q.part===(selectedPart==='D'?PARTS[0].part:PARTS[1].part))).map(ex=>{
+        const variant=course==='math3'&&selectedPart!=='F'?EXAMS.find(x=>x.paperId===ex.paperId&&x.partId===selectedPart)||ex:ex;
+        return courseCard(variant,'digital');
+      }).join('');
+      body=`
+        <div class="section-title course-exam-heading"><h3>${esc(activeSec.heading)}</h3><span>${activeSec.papers.length} digital ${activeSec.papers.length===1?'paper':'papers'} · newest first</span></div>
+        ${sectionProgressHTML(activeSec)}
+        ${course==='math3'?`<div class="course-filters" role="group">${MATH_FILTERS.map(f=>`<button type="button" data-part="${f.id}" class="course-filter ${selectedPart===f.id?'active':''}">${esc(f.label)}</button>`).join('')}</div>`:''}
+        ${cards?`<div class="exam-grid">${cards}</div>`:`<div class="empty-section-panel"><p>${esc(activeSec.emptyText)}</p></div>`}`;
+    } else if(activeSec && activeSec.id==='midterms'){
+      const cards=activeSec.papers.map(p=>({year:examYear(p),html:courseCard(latestExamEntry(p),'digital')})).sort((a,b)=>b.year-a.year).map(x=>x.html).join('');
+      body=`
+        <div class="section-title course-exam-heading"><h3>${esc(activeSec.heading)}</h3><span>${activeSec.papers.length} digital MCQ ${activeSec.papers.length===1?'exam':'exams'}${activeSec.pdfs.length?` · ${activeSec.pdfs.length} scanned PDF${activeSec.pdfs.length===1?'':'s'} below`:''}</span></div>
+        ${sectionProgressHTML(activeSec)}
+        ${cards?`<div class="exam-grid">${cards}</div>`:`<div class="empty-section-panel"><p>${esc(activeSec.emptyText)}</p></div>`}
+        ${activeSec.pdfs.length?`<details class="scanned-pdf-drawer"><summary><span>Scanned PDFs awaiting clear screenshots (${activeSec.pdfs.length})</span><small>Open offline · click to expand ▾</small></summary><div class="drawer-body"><div class="exam-grid">${activeSec.pdfs.sort((a,b)=>b.year-a.year).map(docCard).join('')}</div></div></details>`:''}`;
+    } else if(activeSec){
+      const cards=activeSec.papers.map(p=>({year:examYear(p),html:courseCard(latestExamEntry(p),'digital')})).sort((a,b)=>b.year-a.year).map(x=>x.html).join('');
+      body=`
+        <div class="section-title course-exam-heading"><h3>${esc(activeSec.heading)}</h3><span>${activeSec.papers.length} digital ${activeSec.papers.length===1?'paper':'papers'}</span></div>
+        ${sectionProgressHTML(activeSec)}
+        ${cards?`<div class="exam-grid">${cards}</div>`:`<div class="empty-section-panel"><p>${esc(activeSec.emptyText)}</p></div>`}`;
+    } else {
+      body=`
+        <div class="section-title course-exam-heading"><h3>Question bank</h3><span>${bank.length} unique verified-key questions</span></div>
+        <p class="library-help">Practice questions collected from the existing digital exams. Answers are hidden until you reveal them. Mark questions as finished or for review; your marks are saved in this browser.</p>
+        <div id="questionBankArea"></div>
+        ${practice.length?`<div class="section-title course-exam-heading bank-collections"><h3>Additional practice collections</h3></div><div class="exam-grid">${practice.map(p=>courseCard(latestExamEntry(p),'digital')).join('')}</div>`:''}
+        ${bankFiles.length?`<div class="section-title course-exam-heading bank-collections"><h3>Uploaded question-bank documents</h3></div><div class="bank-resources">${bankFiles.map(bankResourceCard).join('')}</div>`:''}`;
+    }
+    $('#libraryPanel').innerHTML=switcher+body;
+  }
   setSidebarActive();
   attach('[data-open-course]',e=>navigateCourse(e.currentTarget.dataset.openCourse));
   attach('[data-open-term]',e=>navigateTerm(e.currentTarget.dataset.openTerm));
-  attach('[data-course-tab]',e=>{courseTab[course]=e.currentTarget.dataset.courseTab;bankPage=0;renderCoursePortal();});
+  attach('[data-course-tab]',e=>{
+    const nextTab=e.currentTarget.dataset.courseTab;
+    if(!isValidCourseTab(nextTab))return;
+    if((courseTab[course]||'')===nextTab)return;
+    courseTab[course]=nextTab;bankPage=0;renderCoursePortal();saveRoute();window.scrollTo({top:0,behavior:'instant'});
+  });
   attach('[data-part]',e=>{selectedPart=e.currentTarget.dataset.part;renderCoursePortal();});
   attach('[data-start]',e=>{const id=e.currentTarget.dataset.start,saved=read(id);if(saved?.submitted){attempt=saved;currentExam=id;renderResult();saveRoute();}else if(isActive(saved))resume(id,saved);else openTimerSettings(id,'new');});
   attach('[data-view-pdf]',e=>openPDFPaper(e.currentTarget.dataset.viewPdf));
@@ -746,7 +894,18 @@ function renderQuestionBank(){
   });
   const pages=Math.max(1,Math.ceil(filtered.length/10));bankPage=Math.max(0,Math.min(bankPage,pages-1));
   const start=bankPage*10,questions=filtered.slice(start,start+10);
-  area.innerHTML=`<div class="bank-controls"><label class="bank-search-label">Search question bank<input id="bankSearch" type="search" value="${esc(bankSearch)}" placeholder="Search by concept, question, exam or keyword…" autocomplete="off"></label>
+  const bankProgressHTML=()=>{
+    const total=all.length,done=all.filter(q=>bankStatus[q.id]==='finished').length,review=all.filter(q=>bankStatus[q.id]==='review').length;
+    const pct=total?Math.round(100*done/total):0;
+    return total?`<div class="content-progress" style="--section-accent:var(--ele-blue)" aria-label="Question bank progress">
+      <div class="content-progress-top">
+        <strong>Question Bank progress</strong>
+        <span>${done} / ${total} finished${review?` · ${review} for review`:''} <b>${pct}%</b></span>
+      </div>
+      <div class="content-progress-track" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+    </div>`:'';
+  };
+  area.innerHTML=`<div id="bankProgress">${bankProgressHTML()}</div><div class="bank-controls"><label class="bank-search-label">Search question bank<input id="bankSearch" type="search" value="${esc(bankSearch)}" placeholder="Search by concept, question, exam or keyword…" autocomplete="off"></label>
     <label>Progress filter<select id="bankView"><option value="all" ${bankView==='all'?'selected':''}>All questions</option><option value="todo" ${bankView==='todo'?'selected':''}>Not marked</option><option value="review" ${bankView==='review'?'selected':''}>For review</option><option value="finished" ${bankView==='finished'?'selected':''}>Finished</option></select></label>
     ${course==='math3'?`<label>Math part<select id="bankMath"><option value="all" ${bankMathPart==='all'?'selected':''}>Both parts</option><option value="D" ${bankMathPart==='D'?'selected':''}>Differential</option><option value="S" ${bankMathPart==='S'?'selected':''}>Several</option></select></label>`:''}</div>
     <div class="bank-pagebar"><strong>${filtered.length} questions</strong><span>Showing ${filtered.length?start+1:0}–${start+questions.length} · Page ${bankPage+1}/${pages}</span><div><button class="btn outline" type="button" data-bank-page="prev" ${bankPage===0?'disabled':''}>← Previous</button><button class="btn outline" type="button" data-bank-page="next" ${bankPage===pages-1?'disabled':''}>Next →</button></div></div>
@@ -763,7 +922,7 @@ function renderQuestionBank(){
     setMath(ans,`Correct answer: ${'ABCD'[q.answer]}. ${q.choices[q.answer]}\n${q.explanation||'No explanation available in the digital source.'}`);
     card.querySelector('.bank-reveal').onclick=e=>{ans.hidden=!ans.hidden;card.classList.toggle('answer-shown',!ans.hidden);e.currentTarget.textContent=ans.hidden?'Show answer':'Hide answer';math();};
     card.querySelector('.bank-copy').onclick=async e=>{const ok=await writeClipboard(`Question: ${q.question}\n${q.choices.map((c,j)=>'ABCD'[j]+'. '+c).join('\n')}\nCorrect answer: ${'ABCD'[q.answer]}. ${q.choices[q.answer]}\n${q.explanation||''}`);e.currentTarget.textContent=ok?'✓ Copied':'Copy failed';setTimeout(()=>{if(e.currentTarget.isConnected)e.currentTarget.textContent='Copy Q & A';},1200);};
-    const update=(newStatus)=>{if(bankStatus[q.id]===newStatus)delete bankStatus[q.id];else bankStatus[q.id]=newStatus;bankSave();card.querySelector('.bank-finish').textContent=bankStatus[q.id]==='finished'?'✓ Finished':'Mark finished';card.querySelector('.bank-review').textContent=bankStatus[q.id]==='review'?'★ For review':'Mark for review';card.querySelector('.bank-finish').classList.toggle('selected',bankStatus[q.id]==='finished');card.querySelector('.bank-review').classList.toggle('selected',bankStatus[q.id]==='review');};
+    const update=(newStatus)=>{if(bankStatus[q.id]===newStatus)delete bankStatus[q.id];else bankStatus[q.id]=newStatus;bankSave();card.querySelector('.bank-finish').textContent=bankStatus[q.id]==='finished'?'✓ Finished':'Mark finished';card.querySelector('.bank-review').textContent=bankStatus[q.id]==='review'?'★ For review':'Mark for review';card.querySelector('.bank-finish').classList.toggle('selected',bankStatus[q.id]==='finished');card.querySelector('.bank-review').classList.toggle('selected',bankStatus[q.id]==='review');const bp=$('#bankProgress');if(bp)bp.innerHTML=bankProgressHTML();};
     card.querySelector('.bank-finish').onclick=()=>update('finished');card.querySelector('.bank-review').onclick=()=>update('review');
     $('#bankQuestionList').append(card);
   });
@@ -794,7 +953,7 @@ function openPDFPaper(id){
   if(!Object.keys(old).length){pdfDeadline=Date.now()+pdfDurationMs;pdfSave();}
   pdfFilter='all';setSidebarActive();
   const grade=pdfHasKey();
-  root.innerHTML=`<div class="exam-banner exam-banner--sticky pdf-sticky-banner"><div class="crumb"><button id="backFromPDF" type="button">← Midterms</button><span class="exam-banner-examname">/ ${esc(displayExamTitle(p))}</span></div><div class="timer-controls"><button class="btn outline edit-timer" id="pdfTimerChange" type="button">Change timer</button><div class="timer" id="pdfTimerBox"><div><span class="timer-label" id="pdfTimerLabel">${pdfSubmitted?'SUBMITTED':'TIME LEFT'}</span><span id="pdfClock">${pdfDeadline==null?'UNTIMED':fmtTime(pdfDeadline-Date.now())}</span></div><span>◷</span></div></div></div>
+  root.innerHTML=`<div class="exam-banner exam-banner--sticky pdf-sticky-banner"><div class="crumb"><button id="backFromPDF" type="button">← Midterm Exam</button><span class="exam-banner-examname">/ ${esc(displayExamTitle(p))}</span></div><div class="timer-controls"><button class="btn outline edit-timer" id="pdfTimerChange" type="button">Change timer</button><div class="timer" id="pdfTimerBox"><div><span class="timer-label" id="pdfTimerLabel">${pdfSubmitted?'SUBMITTED':'TIME LEFT'}</span><span id="pdfClock">${pdfDeadline==null?'UNTIMED':fmtTime(pdfDeadline-Date.now())}</span></div><span>◷</span></div></div></div>
   <section class="pdf-hero"><div class="eyebrow">TIMED MIDTERM / ${esc(p.course.toUpperCase())}</div><div class="exam-title-inline"><h1>${esc(displayExamTitle(p))}</h1>${professorTag(p)}</div><p>${esc(p.filename)} · ${p.pages} pages · ${esc(p.note)}</p>${p.keyNote?`<p class="source-note">${esc(p.keyNote)}</p>`:''}<div class="pdf-links"><a class="btn outline" target="_blank" rel="noopener" href="${encodeURI(p.url)}">Open paper in separate source PDF ↗</a><a class="btn outline" download="Normal_One_Source_Library.pdf" href="Normal_One_Source_Library.pdf">Download source library ↓</a>${p.answerUrl?`<a class="btn outline" target="_blank" rel="noopener" href="${encodeURI(p.answerUrl)}">Open model answer ↗</a>`:''}</div></section>
   <p class="library-help">Each original document is preserved in the separately supplied Normal_One_Source_Library.pdf (not included in the website ZIP). Place that PDF beside index.html to display the source questions. Read each question on the left, then select your answer or enter a written response on the right. The timer runs while you work, and your attempt is saved in this browser. ${grade?'A model answer table is provided for grading.':'No trustworthy matched answer key was available for automatic grading; results will show your recorded answers without inventing a score.'}</p>
   <div class="pdf-workspace has-sheet"><div class="pdf-viewer-wrap"><iframe title="Original exam PDF" src="${encodeURI(p.url)}&toolbar=1&navpanes=0" loading="eager"></iframe><p>PDF not displaying? Place the separate <strong>Normal_One_Source_Library.pdf</strong> alongside index.html, then <a href="${encodeURI(p.url)}" target="_blank" rel="noopener">open the document in a new tab.</a></p></div><aside class="pdf-answer-sheet pdf-quiz-sheet" id="pdfSheet"></aside></div>`;
