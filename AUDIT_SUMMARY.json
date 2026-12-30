@@ -1,12 +1,12 @@
 {
   "brand": "ELE 30s (Normal One Exam Studio)",
-  "updated": "2026-12-30",
+  "updated": "2026-12-31",
   "terms": 8,
   "activeTerm": "1st Term 1 (6 courses)",
   "digitalExams": 85,
   "totalQuestions": 2213,
-  "gradedQuestions": 2194,
-  "ungradedFlaggedQuestions": 19,
+  "gradedQuestions": 2186,
+  "ungradedFlaggedQuestions": 27,
   "trueFalseQuestionsVerifiedOrder": 24,
   "trueFalseOrderRule": "Choice A = True, Choice B = False (locked in data and app.js)",
   "energyBankAdded": 102,
@@ -20,5 +20,39 @@
   "orderLockedQuestions": 163,
   "metaChoiceRearrangedCount": 8,
   "metaChoiceOrderRule": "Both A&B / Both+Neither at C (or D if standalone combo); All / None / Any / Not applicable / Neither / Nothing at D; locked against shuffling in app.js",
-  "flaggedKeyDiscrepancy": "MAT24-Q2-20 marks D (Any of the above) for photon detection; MAT25-Q2-19 & MAT26-Q1-19 mark A (Photoconductive cell)"
+  "flaggedKeyDiscrepancy": "Resolved: MAT24-Q2-20 fixed to A (Photoconductive cell), matching MAT25-Q2-19 & MAT26-Q1-19.",
+  "answerAudit2026_12_31": {
+    "fixedKeys": [
+      "ENERGYMID23-E-02: D -> C (converting energy from one form to another)",
+      "ENERGYMID23-E-19: C -> B (Use advanced filters and carbon capture)",
+      "MAT24-Q2-20: D -> A (Photoconductive cell)"
+    ],
+    "newlyFlaggedUngraded": [
+      "ENERGYMID24-E-23 (both B and C valid)",
+      "ENERGYMID23-E-21 (consistent with ENERGYMID25Z-E-11)",
+      "ENERGYMID22-Q05 (consistent with ENERGYMID25Z-E-11)",
+      "MAT25-Q1-40 & MAT26-Q2-40 (2.9e-23 > mu_B impossible for N=1; wrong unit Am)",
+      "MAT24-Q2-15 (synonymous options B and C)",
+      "MAT25-Q1-25 & MAT26-Q2-19 (equivalent SI units A·m² and J/T)"
+    ],
+    "explanationsFixed": [
+      "MAT24-Q1-16",
+      "MAT25-Q1-35",
+      "MAT26-Q2-29"
+    ],
+    "ocrChoiceAndPromptCleanups": [
+      "MAT25-Q1-17",
+      "MAT26-Q2-24",
+      "MAT25-Q1-06",
+      "MAT26-Q2-12",
+      "MAT25-Q1-34",
+      "MAT26-Q2-28",
+      "MAT25-Q1-47",
+      "MAT26-Q2-47",
+      "MAT25-Q1-49",
+      "MAT26-Q2-49",
+      "MAT25-Q1-28",
+      "MAT26-Q2-34"
+    ]
+  }
 }

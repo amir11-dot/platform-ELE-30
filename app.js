@@ -164,7 +164,59 @@ const COURSE_SECTIONS=[
   {id:'midterms',number:'02',label:'Midterm Exam',heading:'Midterm exams',icon:'◷',accent:'var(--ele-amber)',desc:'Digital midterm papers and scanned PDF archives ready for timed practice.',emptyText:'No midterm exams uploaded for this course yet.'}
 ];
 function sectionMeta(id){return COURSE_SECTIONS.find(s=>s.id===id)||null;}
-function isValidCourseTab(tab){return tab===''||tab==='bank'||!!sectionMeta(tab);}
+function isValidCourseTab(tab){return tab===''||tab==='bank'||tab==='draft'||!!sectionMeta(tab);}
+// Per-course free-form Draft scratchpad saved privately in localStorage.
+const DRAFT_KEY='ele30s_draft_v1_';
+let pendingDraftSave=null;
+function readDraft(course){
+  try{
+    const raw=JSON.parse(localStorage.getItem(DRAFT_KEY+course)||'null');
+    if(!raw||typeof raw!=='object')return {text:'',dir:'auto',updatedAt:null};
+    const dir=['auto','ltr','rtl'].includes(raw.dir)?raw.dir:'auto';
+    return {text:typeof raw.text==='string'?raw.text:'',dir,updatedAt:Number.isFinite(raw.updatedAt)?raw.updatedAt:null};
+  }catch{return {text:'',dir:'auto',updatedAt:null};}
+}
+function saveDraft(course,draft){
+  try{
+    if(!draft.text&&draft.dir==='auto'){localStorage.removeItem(DRAFT_KEY+course);return true;}
+    localStorage.setItem(DRAFT_KEY+course,JSON.stringify({text:draft.text,dir:draft.dir,updatedAt:draft.updatedAt}));
+    return true;
+  }catch{return false;}
+}
+function flushPendingDraft(){
+  if(!pendingDraftSave)return true;
+  const p=pendingDraftSave;pendingDraftSave=null;
+  clearTimeout(p.timer);
+  const ok=saveDraft(p.course,p.data);
+  if(p.onFlush)p.onFlush(ok,p.data);
+  return ok;
+}
+function draftStats(text){
+  const t=String(text||'');
+  const trimmed=t.trim();
+  return {
+    words:trimmed?trimmed.split(/\s+/).length:0,
+    chars:t.length,
+    lines:t?t.split(/\r\n|\r|\n/).length:0
+  };
+}
+function formatDraftTime(ts){
+  if(!Number.isFinite(ts))return '';
+  try{
+    const d=new Date(ts),now=new Date();
+    if(d.toDateString()===now.toDateString()){
+      return d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    }
+    return d.toLocaleDateString([],{month:'short',day:'numeric'})+' · '+d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  }catch{return '';}
+}
+function draftStripSummary(draft){
+  const st=draftStats(draft.text);
+  if(!st.words&&!st.chars)return 'Blank scratchpad · write notes, formulas, or reminders';
+  const when=formatDraftTime(draft.updatedAt);
+  const wordLabel=st.words===1?'1 word':`${st.words} words`;
+  return `${wordLabel}${when?` · Saved ${when}`:' · Saved locally'}`;
+}
 // External links displayed in the "Important Links" section on the Home page.
 // To add a new link later, append one object below (set icon:'drive' for the Drive icon, or any symbol/emoji).
 const IMPORTANT_LINKS=[
@@ -246,7 +298,7 @@ function courseCardTileHTML(cid){
 }
 function navigateTerm(termId){
   if(!TERMS.some(t=>t.id===termId))return;
-  const go=()=>{selectedTerm=termId;selectedCourse='term';expandedTerms.add(termId);home();saveRoute();toggleSidebar(false);window.scrollTo({top:0,behavior:'instant'});};
+  const go=()=>{flushPendingDraft();selectedTerm=termId;selectedCourse='term';expandedTerms.add(termId);home();saveRoute();toggleSidebar(false);window.scrollTo({top:0,behavior:'instant'});};
   if(view==='exam'&&attempt&&!attempt.submitted){
     showDialog('Leave the exam?','Your answers are saved. If you started a timer, it will continue running.',go,'Leave exam');
     return;
@@ -426,6 +478,7 @@ function goBack() {
   else if(view!=='home') { home(); saveRoute(true); }
 }
 function restoreRoute(state) {
+  flushPendingDraft();
   $('#confirmOverlay').classList.add('hide');
   closeTimerSettings();
   clearInterval(timerInterval);
@@ -565,7 +618,7 @@ function toggleSidebar(open){
 }
 function navigateCourse(course){
   if(!['dashboard','term','math3','energy','circuits','thermo','materials','electronics'].includes(course))return;
-  const go=()=>{selectedCourse=course;if(COURSE_META[course])courseTab[course]='';home();saveRoute();toggleSidebar(false);window.scrollTo({top:0,behavior:'instant'});};
+  const go=()=>{flushPendingDraft();selectedCourse=course;if(COURSE_META[course])courseTab[course]='';home();saveRoute();toggleSidebar(false);window.scrollTo({top:0,behavior:'instant'});};
   if(view==='exam' && attempt && !attempt.submitted){
     showDialog('Leave the exam?', 'Your answers are saved. If you started a timer, it will continue running.',go,'Leave exam');
     return;
@@ -760,6 +813,7 @@ function renderCoursePortal(){
   const bankFiles=SOURCE_BANK_FILES.filter(b=>b.course===course);
   const bank=bankQuestions(course);
   const hasBank=bank.length>0||practice.length>0||bankFiles.length>0;
+  const draft=readDraft(course);
   const secList=COURSE_SECTIONS.map(sec=>{
     const secPapers=papers.filter(p=>paperSection(p)===sec.id);
     const secPdfs=sec.id==='midterms'?sources:[];
@@ -772,9 +826,10 @@ function renderCoursePortal(){
   const totalExamPapers=secList.reduce((s,sec)=>s+sec.total,0);
   const rawTab=courseTab[course]||'';
   const tab=isValidCourseTab(rawTab)?rawTab:'';
-  const activeSec=tab&&tab!=='bank'?secList.find(s=>s.id===tab):null;
+  const activeSec=tab&&tab!=='bank'&&tab!=='draft'?secList.find(s=>s.id===tab):null;
   const crumbTail=activeSec?`<button type="button" data-course-tab="">${esc(meta[0])}</button><span>›</span><strong>${esc(activeSec.label)}</strong>`:
     tab==='bank'?`<button type="button" data-course-tab="">${esc(meta[0])}</button><span>›</span><strong>Question Bank</strong>`:
+    tab==='draft'?`<button type="button" data-course-tab="">${esc(meta[0])}</button><span>›</span><strong>Draft</strong>`:
     `<strong>${esc(meta[0])}</strong>`;
   root.innerHTML=`
     <div class="course-breadcrumb"><button type="button" data-open-course="dashboard">Dashboard</button><span>›</span><button type="button" data-open-term="${esc(term.id)}">${esc(term.name)}</button><span>›</span>${crumbTail}</div>
@@ -811,20 +866,31 @@ function renderCoursePortal(){
           <span class="section-card-foot"><span>Ready for future uploads</span><b>Coming soon</b></span>
         </div>
       </div>
-      ${hasBank?`
-        <button type="button" class="bank-portal-strip" data-course-tab="bank">
-          <span class="bank-portal-icon" aria-hidden="true">▤</span>
+      <div class="course-utility-strips">
+        ${hasBank?`
+          <button type="button" class="bank-portal-strip" data-course-tab="bank">
+            <span class="bank-portal-icon" aria-hidden="true">▤</span>
+            <span class="bank-portal-text">
+              <strong>Question Bank &amp; Practice</strong>
+              <small>${bank.length} unique verified MCQs${practice.length?` · ${practice.length} practice ${practice.length===1?'set':'sets'}`:''}${bankFiles.length?` · ${bankFiles.length} uploaded ${bankFiles.length===1?'resource':'resources'}`:''}</small>
+            </span>
+            <span class="bank-portal-cta">Open →</span>
+          </button>`:''}
+        <button type="button" class="bank-portal-strip draft-portal-strip" data-course-tab="draft">
+          <span class="bank-portal-icon" aria-hidden="true">✎</span>
           <span class="bank-portal-text">
-            <strong>Question Bank &amp; Practice</strong>
-            <small>${bank.length} unique verified MCQs${practice.length?` · ${practice.length} practice ${practice.length===1?'set':'sets'}`:''}${bankFiles.length?` · ${bankFiles.length} uploaded ${bankFiles.length===1?'resource':'resources'}`:''}</small>
+            <strong>Draft</strong>
+            <small>${esc(draftStripSummary(draft))}</small>
           </span>
-          <span class="bank-portal-cta">Open →</span>
-        </button>`:''}`;
+          <span class="bank-portal-cta">${draft.text.trim()?'Continue →':'Write →'}</span>
+        </button>
+      </div>`;
   } else {
     const switcher=`<div class="library-tabs section-switcher" role="tablist" aria-label="Course sections">
       <button type="button" class="library-tab section-back-tab" data-course-tab="">← All sections</button>
       ${secList.map(sec=>`<button type="button" role="tab" aria-selected="${tab===sec.id}" class="library-tab ${tab===sec.id?'active':''}" data-course-tab="${esc(sec.id)}"><span>${esc(sec.number)} · ${esc(sec.label)}</span><b>${sec.total}</b></button>`).join('')}
       ${tab==='bank'?`<button type="button" role="tab" aria-selected="true" class="library-tab active" data-course-tab="bank"><span>Question Bank</span><b>${bank.length}</b></button>`:''}
+      ${tab==='draft'?`<button type="button" role="tab" aria-selected="true" class="library-tab active" data-course-tab="draft"><span>✎ Draft</span></button>`:''}
     </div>`;
     const sectionProgressHTML=sec=>sec.papers.length?`<div class="content-progress" style="--section-accent:${sec.accent}" aria-label="${esc(sec.label)} progress">
       <div class="content-progress-top">
@@ -857,6 +923,8 @@ function renderCoursePortal(){
         <div class="section-title course-exam-heading"><h3>${esc(activeSec.heading)}</h3><span>${activeSec.papers.length} digital ${activeSec.papers.length===1?'paper':'papers'}</span></div>
         ${sectionProgressHTML(activeSec)}
         ${cards?`<div class="exam-grid">${cards}</div>`:`<div class="empty-section-panel"><p>${esc(activeSec.emptyText)}</p></div>`}`;
+    } else if(tab==='draft'){
+      body=`<div id="courseDraftArea"></div>`;
     } else {
       body=`
         <div class="section-title course-exam-heading"><h3>Question bank</h3><span>${bank.length} unique verified-key questions</span></div>
@@ -874,12 +942,161 @@ function renderCoursePortal(){
     const nextTab=e.currentTarget.dataset.courseTab;
     if(!isValidCourseTab(nextTab))return;
     if((courseTab[course]||'')===nextTab)return;
+    flushPendingDraft();
     courseTab[course]=nextTab;bankPage=0;renderCoursePortal();saveRoute();window.scrollTo({top:0,behavior:'instant'});
   });
   attach('[data-part]',e=>{selectedPart=e.currentTarget.dataset.part;renderCoursePortal();});
   attach('[data-start]',e=>{const id=e.currentTarget.dataset.start,saved=read(id);if(saved?.submitted){attempt=saved;currentExam=id;renderResult();saveRoute();}else if(isActive(saved))resume(id,saved);else openTimerSettings(id,'new');});
   attach('[data-view-pdf]',e=>openPDFPaper(e.currentTarget.dataset.viewPdf));
   if(tab==='bank')renderQuestionBank();
+  if(tab==='draft')renderCourseDraft(course);
+}
+function renderCourseDraft(course){
+  const area=$('#courseDraftArea');if(!area)return;
+  const meta=COURSE_META[course]||[course,''];
+  const state=readDraft(course);
+  const when=formatDraftTime(state.updatedAt);
+  area.innerHTML=`
+    <div class="section-title course-exam-heading">
+      <h3>${esc(meta[0])} — Draft</h3>
+      <span>Free-form notes · auto-saved locally</span>
+    </div>
+    <section class="draft-shell" aria-label="${esc(meta[0])} draft pad">
+      <div class="draft-toolbar">
+        <div class="draft-save-status" id="draftSaveStatus" role="status" aria-live="polite">
+          <span class="draft-status-dot" aria-hidden="true"></span>
+          <span id="draftSaveText">${state.text?(when?`Saved ${esc(when)}`:'Saved locally'):'Ready to write'}</span>
+        </div>
+        <div class="draft-actions">
+          <div class="draft-dir-group" role="group" aria-label="Text direction">
+            <button type="button" class="draft-dir-btn ${state.dir==='auto'?'active':''}" data-draft-dir="auto" aria-pressed="${state.dir==='auto'}" title="Auto direction (Arabic &amp; English)">Auto</button>
+            <button type="button" class="draft-dir-btn ${state.dir==='ltr'?'active':''}" data-draft-dir="ltr" aria-pressed="${state.dir==='ltr'}" title="Left to right">LTR</button>
+            <button type="button" class="draft-dir-btn ${state.dir==='rtl'?'active':''}" data-draft-dir="rtl" aria-pressed="${state.dir==='rtl'}" title="Right to left">RTL</button>
+          </div>
+          <button type="button" class="btn outline draft-action-btn" id="draftCopy">Copy</button>
+          <button type="button" class="btn outline draft-action-btn" id="draftDownload">Download .txt</button>
+          <button type="button" class="btn warn draft-action-btn" id="draftClear">Clear</button>
+        </div>
+      </div>
+      <textarea id="courseDraftInput" class="draft-textarea" dir="${esc(state.dir)}" placeholder="Write anything you want here — lecture notes, formulas, summaries, tough questions, or reminders for ${esc(meta[0])}…"></textarea>
+      <div class="draft-footer">
+        <span id="draftCounters"></span>
+        <span class="draft-offline-note">Stored privately in this browser only. Use <strong>Download .txt</strong> to back up or transfer your draft.</span>
+      </div>
+    </section>`;
+  const ta=$('#courseDraftInput');
+  const statusEl=$('#draftSaveStatus');
+  const statusText=$('#draftSaveText');
+  const countersEl=$('#draftCounters');
+  const clearBtn=$('#draftClear');
+  const copyBtn=$('#draftCopy');
+  const dlBtn=$('#draftDownload');
+  // Assign text via .value so HTML tags, brackets, or ${...} stay literal and safe.
+  ta.value=state.text;
+
+  const setStatus=(mode,msg)=>{
+    if(!statusEl||!statusText)return;
+    statusEl.dataset.state=mode;
+    statusText.textContent=msg;
+  };
+  const updateCounters=()=>{
+    const st=draftStats(ta.value);
+    const w=st.words===1?'word':'words';
+    const c=st.chars===1?'character':'characters';
+    const l=st.lines===1?'line':'lines';
+    if(countersEl)countersEl.textContent=`${st.words} ${w} · ${st.chars} ${c} · ${st.lines} ${l}`;
+    const empty=ta.value.length===0;
+    if(clearBtn)clearBtn.disabled=empty;
+    if(copyBtn)copyBtn.disabled=empty;
+    if(dlBtn)dlBtn.disabled=empty;
+  };
+  const resize=()=>{
+    ta.style.height='auto';
+    ta.style.height=Math.max(420,ta.scrollHeight+2)+'px';
+  };
+  const scheduleSave=(stamp=true)=>{
+    if(pendingDraftSave&&pendingDraftSave.course===course){
+      clearTimeout(pendingDraftSave.timer);
+    }
+    const nextData={
+      text:ta.value,
+      dir:state.dir,
+      updatedAt:stamp?(ta.value?Date.now():null):state.updatedAt
+    };
+    state.text=nextData.text;
+    state.updatedAt=nextData.updatedAt;
+    setStatus('saving','Saving…');
+    const onFlush=(ok,saved)=>{
+      if(!ta.isConnected)return;
+      if(!ok){setStatus('error','Could not save — browser storage may be full');return;}
+      if(!saved.text){setStatus('idle','Ready to write');return;}
+      const t=formatDraftTime(saved.updatedAt);
+      setStatus('saved',t?`Saved ${t}`:'Saved locally');
+    };
+    const timer=setTimeout(()=>{
+      if(pendingDraftSave&&pendingDraftSave.course===course)pendingDraftSave=null;
+      onFlush(saveDraft(course,nextData),nextData);
+    },250);
+    pendingDraftSave={course,data:nextData,timer,onFlush};
+  };
+
+  setStatus(state.text?'saved':'idle',state.text?(when?`Saved ${when}`:'Saved locally'):'Ready to write');
+  updateCounters();
+  resize();
+
+  ta.addEventListener('input',()=>{
+    updateCounters();
+    resize();
+    scheduleSave(true);
+  });
+  area.querySelectorAll('[data-draft-dir]').forEach(btn=>btn.onclick=()=>{
+    const nextDir=btn.dataset.draftDir;
+    if(!['auto','ltr','rtl'].includes(nextDir))return;
+    state.dir=nextDir;
+    ta.dir=nextDir;
+    area.querySelectorAll('[data-draft-dir]').forEach(b=>{
+      const on=b.dataset.draftDir===nextDir;
+      b.classList.toggle('active',on);
+      b.setAttribute('aria-pressed',String(on));
+    });
+    if(pendingDraftSave&&pendingDraftSave.course===course){
+      clearTimeout(pendingDraftSave.timer);pendingDraftSave=null;
+    }
+    const ok=saveDraft(course,{text:ta.value,dir:state.dir,updatedAt:state.updatedAt});
+    if(!ok)setStatus('error','Could not save — browser storage may be full');
+  });
+  copyBtn.onclick=async ()=>{
+    if(!ta.value)return;
+    const ok=await writeClipboard(ta.value);
+    copyBtn.textContent=ok?'✓ Copied':'Copy failed';
+    setTimeout(()=>{if(copyBtn.isConnected)copyBtn.textContent='Copy';},1300);
+  };
+  dlBtn.onclick=()=>{
+    if(!ta.value)return;
+    flushPendingDraft();
+    const safeCourse=String(course).replace(/[^a-z0-9_-]/gi,'_')||'course';
+    const blob=new Blob([ta.value],{type:'text/plain;charset=utf-8'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;a.download=`${safeCourse}-draft.txt`;
+    document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
+  clearBtn.onclick=()=>{
+    if(!ta.value)return;
+    showDialog(`Clear ${meta[0]} draft?`,'This will permanently remove all text saved in this course draft on this browser.',()=>{
+      if(pendingDraftSave&&pendingDraftSave.course===course){
+        clearTimeout(pendingDraftSave.timer);pendingDraftSave=null;
+      }
+      state.text='';state.updatedAt=null;
+      ta.value='';
+      const ok=saveDraft(course,{text:'',dir:state.dir,updatedAt:null});
+      updateCounters();
+      resize();
+      setStatus(ok?'idle':'error',ok?'Draft cleared':'Could not update browser storage');
+      ta.focus();
+    },'Clear draft');
+  };
 }
 function bankSave(){try{localStorage.setItem('normalone_bank_status_v1',JSON.stringify(bankStatus));}catch{}}
 function renderQuestionBank(){
@@ -1511,7 +1728,8 @@ $('#timerUnlimited').onchange=toggleTimerFields;
 $('#timerCancel').onclick=closeTimerSettings;
 $('#timerConfirm').onclick=saveTimerSettings;
 $('#timerOverlay').addEventListener('click',e=>{if(e.target===$('#timerOverlay')) closeTimerSettings();});
-window.addEventListener('beforeunload',store);
+window.addEventListener('beforeunload',()=>{store();flushPendingDraft();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flushPendingDraft();});
 $('#brand').onclick=e=>{e.preventDefault();navigateCourse('dashboard');};
 $('#siteBack').onclick=goBack;
 $('#sidebarToggle').onclick=()=>toggleSidebar(!document.body.classList.contains('sidebar-open'));
