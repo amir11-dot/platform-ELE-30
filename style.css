@@ -677,3 +677,9 @@ a.important-link-card .important-link-foot b{color:var(--link-accent,var(--ele-b
 #draftCounters{font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
 .draft-offline-note{font-size:11px;color:var(--muted)}
 @media(max-width:600px){.draft-toolbar{padding:12px 14px}.draft-textarea{padding:16px 15px;min-height:340px;font-size:14px}.draft-actions{width:100%;justify-content:flex-start}.draft-footer{padding:11px 14px;flex-direction:column;align-items:flex-start}}
+
+/* Nearest/best-answer note shown directly under question stems */
+.question-nearest-note{margin:-8px 0 18px;padding:10px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--ele-amber) 45%,var(--line));border-left:4px solid var(--ele-amber);background:color-mix(in srgb,var(--ele-amber) 11%,var(--surface2));color:var(--text);font-size:12.5px;line-height:1.55;font-weight:600}
+.question-nearest-note.is-review{margin:0 0 14px}
+.question-nearest-note.is-ungraded{border-color:color-mix(in srgb,var(--muted) 45%,var(--line));border-left-color:var(--muted);background:var(--surface2)}
+.bank-q-card .question-nearest-note{margin:-4px 0 14px;font-size:12px}

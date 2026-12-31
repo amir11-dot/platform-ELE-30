@@ -19,7 +19,7 @@ const BASE_EXAMS = [
   {"id": "CIRCMID24M", "name": "Mid term 2024 مغناطيسيه.pdf", "tag": "2024 / MIDTERM / MAGNETISM", "symbol": "Φ", "desc": "7-question magnetism midterm (17 Nov 2024) with B-H hysteresis curves and U-shaped core calculations.", "theme": "purple", "professor": "Assoc. Prof. Abdelfattah Eladl", "minutes": 45},
   {"id": "CIRCMID23M", "name": "Mid term 2023 مغناطيسيه.pdf", "tag": "2023 / MIDTERM / MAGNETISM", "symbol": "H", "desc": "10-question magnetism midterm (19-11-2023): steel ring with fringing, laminations, Faraday's law, mutual inductance, and Lenz's law.", "theme": "lime", "professor": "Dr. Mahmoud Hamouda", "minutes": 45},
   {"id": "CIRCMID23COM", "name": "ميد اتصالات 2023.pdf", "tag": "2023 / MIDTERM / COM CIRCUITS", "symbol": "⎓", "desc": "15 MCQs from Communications midterm (20/11/2022). Fig. 1 reconstructed & power-balanced; Q11–Q14 ungraded pending Fig. 2 scan.", "theme": "purple", "professor": "Dr. Mohammad Elsaeed Rizk", "minutes": 45},
-  {"id": "CIRCMID_PAST", "name": "امتحانات ميد سيركتس سابقة-1.pdf", "tag": "2021 / MIDTERM / PAST ARCHIVE", "symbol": "R", "desc": "22 verified MCQs across Exam A (27-11-2021) & Exam B (Dr. Sayed Abulanwar). Exam A Q13/Q15 flagged ungraded for printed key mismatch.", "theme": "lime", "professor": "Dr. Sayed Abulanwar & Faculty", "minutes": 60},
+  {"id": "CIRCMID_PAST", "name": "امتحانات ميد سيركتس سابقة-1.pdf", "tag": "2021 / MIDTERM / PAST ARCHIVE", "symbol": "R", "desc": "22 verified MCQs across Exam A (27-11-2021) & Exam B (Dr. Sayed Abulanwar). Exam A Fig. 2 V_ab/V_bc use nearest answers with notes under each question.", "theme": "lime", "professor": "Dr. Sayed Abulanwar & Faculty", "minutes": 60},
   {"id": "THERMOMID26", "name": "Mid-term 2026.pdf", "tag": "2026 / MIDTERM / THERMODYNAMICS", "symbol": "Δ", "desc": "16 verified MCQs from Q1–Q3 and official Model Answer: gas mixture, steam cooling with stops, and air heating with stops.", "theme": "purple", "professor": "Assoc. Prof. Osama Abdelrehim", "minutes": 45},
   {"id": "THERMOMID25", "name": "Mid Thermodynamics - 2025.pdf", "tag": "2025 / MIDTERM / THERMODYNAMICS", "symbol": "T", "desc": "15 verified MCQs (Nov 2025 Model 1): definitions, rigid saturated water tank (x=0.0295), and isothermal air compression.", "theme": "lime", "professor": "Assoc. Prof. Osama Abdelrehim", "minutes": 45},
   {"id": "THERMOMID24", "name": "Mid-term Dr Osama 2024 15-15.pdf", "tag": "2024 / MIDTERM / THERMODYNAMICS", "symbol": "P", "desc": "15 verified MCQs (21 Nov 2024 Model 2): fundamentals, Dalton gas mixture (CO₂/O₂/N₂), polytropic processes, and cycles.", "theme": "purple", "professor": "Dr. Osama Abdelrehim", "minutes": 45},
@@ -1133,11 +1133,19 @@ function renderQuestionBank(){
     const status=bankStatus[q.id]||'';
     card.innerHTML=`<div class="bank-q-meta"><span>QUESTION ${start+i+1}</span><span>${esc(sourceName(q))}</span></div>${bankSources(q).length>1?`<div class="bank-occurrences">Also in ${bankSources(q).length-1} other digital ${bankSources(q).length===2?'paper':'papers'}</div>`:''}<div class="bank-q-text"></div><div class="bank-q-choices"></div><div class="bank-actions"><button class="btn outline bank-reveal" type="button">Show answer</button><button class="btn outline bank-copy" type="button">Copy Q &amp; A</button><button class="btn outline bank-finish ${status==='finished'?'selected':''}" type="button">${status==='finished'?'✓ Finished':'Mark finished'}</button><button class="btn outline bank-review ${status==='review'?'selected':''}" type="button">${status==='review'?'★ For review':'Mark for review'}</button></div><div class="bank-answer" hidden></div>`;
     setMath(card.querySelector('.bank-q-text'),q.question);
+    let bankNoteEl=null;
+    if(q.nearestNote){
+      bankNoteEl=document.createElement('div');
+      bankNoteEl.className='question-nearest-note';
+      bankNoteEl.textContent='⚠ Note: No exact single unambiguous answer in the original options — click "Show answer" to see the nearest choice and details.';
+      card.querySelector('.bank-q-text').after(bankNoteEl);
+    }
     if(q.diagram){const holder=document.createElement('div');addDigitalDiagram(holder,q);card.querySelector('.bank-q-choices').before(...holder.children);}
     q.choices.forEach((c,j)=>{const line=document.createElement('div');line.className='bank-choice';const letter=document.createElement('b');letter.textContent='ABCD'[j]+'.';const body=document.createElement('span');setMath(body,c);line.append(letter,body);card.querySelector('.bank-q-choices').append(line);});
     const ans=card.querySelector('.bank-answer');
-    setMath(ans,`Correct answer: ${'ABCD'[q.answer]}. ${q.choices[q.answer]}\n${q.explanation||'No explanation available in the digital source.'}`);
-    card.querySelector('.bank-reveal').onclick=e=>{ans.hidden=!ans.hidden;card.classList.toggle('answer-shown',!ans.hidden);e.currentTarget.textContent=ans.hidden?'Show answer':'Hide answer';math();};
+    const ansHeading=q.nearestNote?'Nearest / best answer':'Correct answer';
+    setMath(ans,`${ansHeading}: ${'ABCD'[q.answer]}. ${q.choices[q.answer]}\n${q.explanation||'No explanation available in the digital source.'}`);
+    card.querySelector('.bank-reveal').onclick=e=>{ans.hidden=!ans.hidden;card.classList.toggle('answer-shown',!ans.hidden);e.currentTarget.textContent=ans.hidden?'Show answer':'Hide answer';if(bankNoteEl){bankNoteEl.classList.toggle('is-review',!ans.hidden);setMath(bankNoteEl,ans.hidden?'⚠ Note: No exact single unambiguous answer in the original options — click "Show answer" to see the nearest choice and details.':'⚠ '+q.nearestNote);}math();};
     card.querySelector('.bank-copy').onclick=async e=>{const ok=await writeClipboard(`Question: ${q.question}\n${q.choices.map((c,j)=>'ABCD'[j]+'. '+c).join('\n')}\nCorrect answer: ${'ABCD'[q.answer]}. ${q.choices[q.answer]}\n${q.explanation||''}`);e.currentTarget.textContent=ok?'✓ Copied':'Copy failed';setTimeout(()=>{if(e.currentTarget.isConnected)e.currentTarget.textContent='Copy Q & A';},1200);};
     const update=(newStatus)=>{if(bankStatus[q.id]===newStatus)delete bankStatus[q.id];else bankStatus[q.id]=newStatus;bankSave();card.querySelector('.bank-finish').textContent=bankStatus[q.id]==='finished'?'✓ Finished':'Mark finished';card.querySelector('.bank-review').textContent=bankStatus[q.id]==='review'?'★ For review':'Mark for review';card.querySelector('.bank-finish').classList.toggle('selected',bankStatus[q.id]==='finished');card.querySelector('.bank-review').classList.toggle('selected',bankStatus[q.id]==='review');const bp=$('#bankProgress');if(bp)bp.innerHTML=bankProgressHTML();};
     card.querySelector('.bank-finish').onclick=()=>update('finished');card.querySelector('.bank-review').onclick=()=>update('review');
@@ -1624,6 +1632,13 @@ function buildQuestion(q,i) {
   const card=document.createElement('article'); card.className='question-card'; card.id='question-'+i;
   card.innerHTML=`<div class="q-meta"><div class="question-index">QUESTION ${String(i+1).padStart(2,'0')} / ${attempt.order.length}</div><div class="q-meta-right"><span class="topic-label">${esc(q.group)}</span><button class="btn outline copy-button" type="button" aria-label="Copy question ${i+1} and choices">⧉ Copy question</button></div></div><div class="question-text"></div><div class="option-set"></div><div class="q-bottom"><button class="btn outline clear-button" type="button">Clear choice</button><span class="tip mini-tip">Choose one answer (A–D)</span></div>`;
   setMath(card.querySelector('.question-text'),q.question);
+  if(q.nearestNote){
+    const noteEl=document.createElement('div');
+    const ungraded=!Number.isInteger(q.answer)||q.answer<0||q.answer>=q.choices.length;
+    noteEl.className='question-nearest-note'+(ungraded?' is-ungraded':'');
+    noteEl.textContent=ungraded?q.nearestNote:'⚠ Note: No exact single unambiguous answer in the original options — pick the nearest/best choice. (Full explanation shown under the question after submit.)';
+    card.querySelector('.question-text').after(noteEl);
+  }
   if(q.diagram){ const diagramHolder=document.createElement('div');
     addDigitalDiagram(diagramHolder,q); card.querySelector('.option-set').before(...diagramHolder.children); }
   const choices=card.querySelector('.option-set');
@@ -1715,8 +1730,9 @@ function renderResult() {
     const copy=document.createElement('button');copy.className='btn outline copy-button review-copy';copy.textContent='⧉ Copy question';copy.onclick=()=>copyQuestion(q,i,copy);
     const options=document.createElement('div');options.className='review-choices';const perm=orderedChoicePerm(q,attempt.perms[q.id]);
     perm.forEach((index,oi)=>{const d=document.createElement('div');d.className='review-choice'+(verified&&index===q.answer?' right':'')+(verified&&index===ans&&ans!==q.answer?' wrong':'');const l=document.createElement('b');l.textContent='ABCD'[oi]+'.';const t=document.createElement('span');setMath(t,q.choices[index]);const mark=document.createElement('span');mark.style.marginLeft='auto';mark.textContent=verified?(index===q.answer?'✓':index===ans?'✕':''):'';d.append(l,t,mark);options.append(d);});
-    const why=document.createElement('div');why.className='review-explanation';const label=document.createElement('b');label.textContent=verified?'ANSWER EXPLANATION  ':'ANSWER CHECK PENDING  ';const desc=document.createElement('span');setMath(desc,q.explanation);why.append(label,desc);
+    const why=document.createElement('div');why.className='review-explanation';const label=document.createElement('b');label.textContent=verified?(q.nearestNote?'NEAREST / BEST ANSWER  ':'ANSWER EXPLANATION  '):'ANSWER CHECK PENDING  ';const desc=document.createElement('span');setMath(desc,q.explanation);why.append(label,desc);
     card.append(top,copy,stem);
+    if(q.nearestNote){const noteEl=document.createElement('div');noteEl.className='question-nearest-note is-review'+(!verified?' is-ungraded':'');setMath(noteEl,'⚠ '+q.nearestNote);card.append(noteEl);}
     if(q.diagram) addDigitalDiagram(card,q,true);
     card.append(options,why);holder.append(card);
   });

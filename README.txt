@@ -11,7 +11,7 @@ ELE 30s — Normal One Exam Studio (Updated 2026-12-30)
   07. 4th Term 1  (Ready for uploads)
   08. 4th Term 2  (Ready for uploads)
 - Total digital exams/practice sets: 85
-- Total questions: 2213 (2186 auto-graded, 27 flagged ungraded)
+- Total questions: 2213 (2209 auto-graded, 4 ungraded missing Fig. 2)
 - True/False ordering: 24/24 verified ['True', 'False'] in data & locked in app.js
 - Positional choices ('Both A and B', 'All other answers', etc.) locked against shuffling
 - Added energy_bank_102.js (102 solved MCQs from Energy_Issues_Bank.pdf; Q96 mismatch & 3 disputed items excluded)
@@ -39,3 +39,11 @@ ELE 30s — Normal One Exam Studio (Updated 2026-12-30)
   * Fixed wrong/placeholder explanations: MAT24-Q1-16, MAT25-Q1-35, MAT26-Q2-29.
   * Fixed OCR typos in choices/prompts: MAT25-Q1-17/Q2-24, MAT25-Q1-06/Q2-12,
     MAT25-Q1-34/Q2-28, MAT25-Q1-47/Q2-47, MAT25-Q1-49/Q2-49, MAT25-Q1-28/Q2-34.
+
+- Nearest-answer update + under-question note UI (2026-12-31):
+  * Assigned nearest/best answers to all 23 real-choice previously ungraded items
+    (2209/2213 auto-graded; only CIRCMID23COM-11..14 remain null due to missing Fig. 2).
+  * Added `nearestNote` rendered directly under the question stem: non-spoiler warning
+    during active exams / unrevealed Question Bank cards, and full explanation directly
+    under the question in Answer Review & revealed Question Bank cards.
+  * Cleaned stray control characters in ENERGY2022-36 explanation.

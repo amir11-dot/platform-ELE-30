@@ -5,8 +5,8 @@
   "activeTerm": "1st Term 1 (6 courses)",
   "digitalExams": 85,
   "totalQuestions": 2213,
-  "gradedQuestions": 2186,
-  "ungradedFlaggedQuestions": 27,
+  "gradedQuestions": 2209,
+  "ungradedFlaggedQuestions": 4,
   "trueFalseQuestionsVerifiedOrder": 24,
   "trueFalseOrderRule": "Choice A = True, Choice B = False (locked in data and app.js)",
   "energyBankAdded": 102,
@@ -54,5 +54,36 @@
       "MAT25-Q1-28",
       "MAT26-Q2-34"
     ]
-  }
+  },
+  "nearestAnswerQuestionsWithNote": [
+    "ENERGYMID24-E-23 -> C",
+    "ENERGYMID24-E-24 -> C",
+    "ENERGYMID23-E-08 -> C",
+    "ENERGYMID23-E-10 -> B",
+    "ENERGYMID23-E-18 -> B",
+    "ENERGYMID23-E-21 -> B",
+    "ENERGYMID22-Q05 -> B",
+    "MATMID22-Q03 -> D",
+    "MATMID22-Q08 -> A",
+    "ELXMID23-Q01 -> C",
+    "ELXMID23-Q14 -> B",
+    "ENERGYMID25Z-E-11 -> B",
+    "MATMID24-M-08 -> A",
+    "MATMID24-M-17 -> C",
+    "MATMID24-M-19 -> A",
+    "MATMID24-M-21 -> C",
+    "MAT24-Q2-15 -> B",
+    "MAT25-Q1-25 -> C",
+    "MAT25-Q1-40 -> D",
+    "MAT26-Q2-19 -> C",
+    "MAT26-Q2-40 -> D",
+    "CIRCMID_PAST-06 -> A",
+    "CIRCMID_PAST-08 -> A"
+  ],
+  "remainingUngradedMissingFigure": [
+    "CIRCMID23COM-11",
+    "CIRCMID23COM-12",
+    "CIRCMID23COM-13",
+    "CIRCMID23COM-14"
+  ]
 }
