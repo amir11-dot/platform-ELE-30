@@ -785,3 +785,37 @@ html[data-theme='dark'] .teach-board-tab.active{box-shadow:0 20px 40px rgba(2,6,
   .teach-board-grid{grid-template-columns:1fr}
   .board-note,.board-note-figure,.board-note-takeaway{grid-column:1/-1}
 }
+
+/* ENG. NADA | full handwritten whiteboard reconstruction */
+.nada-board-shell{display:grid;gap:16px}
+.nada-board-topline{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:14px}
+.nada-board-kicker{color:var(--ele-amber,#bc883b);font-size:11px;font-weight:850;letter-spacing:.13em}
+.nada-board-topline h3{margin:4px 0 7px;font-size:clamp(20px,2.5vw,27px);letter-spacing:-.025em}
+.nada-board-topline p{margin:0;max-width:72ch;color:var(--muted,#64748b);line-height:1.55}
+.nada-board-count{font-weight:800;white-space:nowrap;color:var(--muted,#64748b);padding:8px 0}
+.nada-board-pickers{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:7px;padding:4px 1px 9px;scrollbar-width:thin}
+.nada-board-pick{flex:0 0 190px;border:1px solid var(--border,rgba(148,163,184,.3));background:var(--surface,#fff);color:inherit;text-align:left;cursor:pointer;border-radius:12px;padding:10px 11px;font-size:12px;font-weight:700;line-height:1.36;min-height:61px;transition:border-color .2s,background .2s}
+.nada-board-pick small{display:block;font-size:10px;margin-bottom:5px;color:var(--muted,#64748b);letter-spacing:.1em}
+.nada-board-pick.active{border-color:#d0894a;background:rgba(236,163,82,.10);box-shadow:inset 0 0 0 1px rgba(208,137,74,.3)}
+.nada-board-tools{display:flex;flex-wrap:wrap;gap:9px;align-items:center;justify-content:space-between;border:1px solid rgba(148,163,184,.18);border-radius:12px;padding:9px;background:rgba(148,163,184,.055)}
+.nada-control-group{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.nada-control-group button{border:1px solid rgba(148,163,184,.35);color:inherit;background:var(--surface,#fff);font-size:12px;font-weight:750;border-radius:9px;padding:9px 12px;cursor:pointer;min-height:34px}
+.nada-control-group button:disabled{opacity:.35;cursor:not-allowed}
+.nada-control-group button:not(:disabled):hover{border-color:#ce8848}
+.nada-control-group span{min-width:44px;font-size:12px;font-weight:800;text-align:center}
+.nada-control-group .nada-write-btn{background:#275f65;color:#fff;border-color:#275f65}
+.nada-scroll-frame{overflow:auto;border:10px solid #d4c3a3;border-radius:10px;background:#fdfcf8;box-shadow:0 16px 36px rgba(15,23,42,.10),inset 0 0 0 1px #e3ddd0;max-height:min(75vh,1040px);overscroll-behavior:contain}
+.nada-drawing{width:100%;min-width:100%;transition:width .17s ease;margin:auto}
+.nada-drawing svg{width:100%;height:auto;display:block;background:#fdfcf8}
+.nada-board-svg .nada-ink{font-family:'Segoe Print','Comic Sans MS','Comic Neue',cursive;paint-order:stroke fill;stroke-width:.15px;stroke:currentColor;letter-spacing:-.25px}
+.nada-board-svg .nada-stroke{vector-effect:non-scaling-stroke}
+.nada-drawing.nada-animate [data-step]{animation:nada-marker-appear .44s ease-out both;animation-delay:var(--nada-delay,0ms)}
+.nada-drawing.nada-animate .nada-stroke{animation:nada-marker-draw .7s ease-out both;animation-delay:var(--nada-delay,0ms);stroke-dasharray:2600;stroke-dashoffset:2600}
+@keyframes nada-marker-appear{from{opacity:0;filter:blur(2px);transform:translateY(2px)}to{opacity:1;filter:blur(0);transform:translateY(0)}}
+@keyframes nada-marker-draw{from{opacity:.7;stroke-dashoffset:2600}to{opacity:1;stroke-dashoffset:0}}
+.nada-board-bottom{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;color:var(--muted,#64748b);font-size:12px}
+.nada-progress{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.nada-mark{border:1px solid rgba(148,163,184,.25);border-radius:8px;background:transparent;color:inherit;padding:8px 10px;cursor:pointer;font-size:12px;font-weight:750}
+.nada-mark.selected{background:rgba(37,128,120,.12);border-color:#359386;color:inherit}
+@media(max-width:800px){.nada-scroll-frame{border-width:6px;max-height:75vh}.nada-board-tools{justify-content:flex-start}.nada-control-group button{padding:8px 9px}.nada-board-pick{flex-basis:155px}}
+@media(prefers-reduced-motion:reduce){.nada-drawing.nada-animate [data-step],.nada-drawing.nada-animate .nada-stroke{animation:none}}
