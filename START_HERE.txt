@@ -1,0 +1,21 @@
+ELE 30s — Interactive Exam Studio
+
+GET STARTED
+1. Extract this ZIP archive.
+2. Open index.html in Chrome, Edge, or another modern browser.
+3. Navigate to 1st Term 1 > Thermo & Fluids.
+
+THERMO & FLUIDS
+- Final Exam and Midterm Exam: original digital exams retained.
+- Practice Sheets: 41 Thermodynamics + 29 Fluid Mechanics worked questions.
+- Solved Lecture Examples: 26 Thermodynamics + 16 Fluid Mechanics worked examples,
+  grouped by lecture. Lecture 1 of Thermodynamics has no explicit worked example.
+
+Every practice/lecture solution is initially hidden. Press 'Show answer & steps'
+when ready. Use copy, finished/review marks, search, and lecture filters.
+Engineering diagrams are embedded as native SVG drawings inspired by the
+provided diagrams, not screenshots or external images. Progress marks are
+stored locally in the browser.
+
+Original source PDFs, uploaded ZIP files and source screenshots are NOT included.
+No internet connection is needed for the bundled questions and graphics.
