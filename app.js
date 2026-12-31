@@ -969,103 +969,166 @@ function renderCoursePortal(){
   if(tab==='draft')renderCourseDraft(course);
 }
 
-function renderSheetLibrary(){
-  const area=$('#sheetPracticeArea');if(!area)return;
-  const familyList=SHEET_LIBRARY.filter(q=>q.family===sheetFamily);
-  const sheets=[...new Set(familyList.map(q=>q.sheet))].sort((a,b)=>a-b);
-  if(sheetNumber!=='all'&&!sheets.some(n=>String(n)===sheetNumber))sheetNumber='all';
-  const phrase=sheetSearch.trim().toLowerCase();
-  const filtered=familyList.filter(q=>(sheetNumber==='all'||String(q.sheet)===sheetNumber) &&
-    (!phrase||(q.title+' '+q.question+' '+q.id).toLowerCase().includes(phrase)) &&
-    (sheetStatusFilter==='all'||(sheetStatusFilter==='todo'&&!sheetStatus[q.id])||sheetStatus[q.id]===sheetStatusFilter));
-  const perPage=8,pages=Math.max(1,Math.ceil(filtered.length/perPage));sheetPage=Math.max(0,Math.min(sheetPage,pages-1));
-  const onPage=filtered.slice(sheetPage*perPage,(sheetPage+1)*perPage);
-  const finished=familyList.filter(q=>sheetStatus[q.id]==='finished').length;
-  const pct=familyList.length?Math.round(100*finished/familyList.length):0;
-  area.innerHTML=`
-    <div class="sheet-nav-hero"><div><span class="eyebrow">STUDY MODE · QUESTIONS FIRST</span><h3>Practice one problem at a time.</h3><p>All answers and solution steps are hidden by default. Each diagram is vector-drawn from the relevant supplied worksheet, when its question includes a figure.</p></div><div class="sheet-progress-indicator"><strong>${finished}<small> / ${familyList.length}</small></strong><span>Finished</span><div class="sheet-mini-progress"><i style="width:${pct}%"></i></div></div></div>
-    <div class="sheet-family-tabs" role="group" aria-label="Choose part of course">
-      <button class="sheet-family-tab ${sheetFamily==='thermo'?'active':''}" data-sheet-family="thermo">♨ Thermodynamics <span>${SHEET_LIBRARY.filter(q=>q.family==='thermo').length}</span></button>
-      <button class="sheet-family-tab ${sheetFamily==='fluid'?'active':''}" data-sheet-family="fluid">◈ Fluid Mechanics <span>${SHEET_LIBRARY.filter(q=>q.family==='fluid').length}</span></button>
+// Comfortable, focused study reading interface shared by the sheets and worked lectures.
+// The underlying practice data, figures, and browser-stored marks are preserved.
+const studyFocusedId={sheets:null,lectures:null};
+const studyAnswerOpen={sheets:false,lectures:false};
+const STUDY_TEXT_SIZE_KEY='ele30s_study_text_size_v1';
+let studyTextBump=(()=>{try{const n=Number(localStorage.getItem(STUDY_TEXT_SIZE_KEY)||0);return Number.isFinite(n)?Math.max(0,Math.min(5,n)):0;}catch{return 0;}})();
+function renderSheetLibrary(){renderStudyWorkspace('sheets');}
+function renderLectureLibrary(){renderStudyWorkspace('lectures');}
+function renderStudyWorkspace(kind){
+  const isSheet=kind==='sheets';
+  const area=$(isSheet?'#sheetPracticeArea':'#lecturePracticeArea');
+  if(!area)return;
+  const allItems=isSheet?SHEET_LIBRARY:LECTURE_LIBRARY;
+  const allFigures=isSheet?SHEET_FIGURES:LECTURE_FIGURES;
+  const family=isSheet?sheetFamily:lectureFamily;
+  const number=isSheet?sheetNumber:lectureNumber;
+  const progressFilter=isSheet?sheetStatusFilter:lectureStatusFilter;
+  const query=isSheet?sheetSearch:lectureSearch;
+  const statuses=isSheet?sheetStatus:lectureStatus;
+  const saveStatus=isSheet?saveSheetStatus:saveLectureStatus;
+  const familyList=allItems.filter(q=>q.family===family);
+  const availableNumbers=[...new Set(familyList.map(q=>q.sheet))].sort((a,b)=>a-b);
+  const activeNumber=number!=='all'&&!availableNumbers.some(n=>String(n)===String(number))?'all':String(number);
+  if(isSheet)sheetNumber=activeNumber;else lectureNumber=activeNumber;
+  const phrase=query.trim().toLowerCase();
+  const filtered=familyList.filter(q=>(activeNumber==='all'||String(q.sheet)===activeNumber) &&
+    (!phrase||[q.title,q.question,q.answer,q.id].join(' ').toLowerCase().includes(phrase)) &&
+    (progressFilter==='all'||(progressFilter==='todo'&&!statuses[q.id])||statuses[q.id]===progressFilter));
+  if(!filtered.some(q=>q.id===studyFocusedId[kind])){
+    studyFocusedId[kind]=filtered.length?filtered[0].id:null;
+    studyAnswerOpen[kind]=false;
+  }
+  const index=filtered.findIndex(q=>q.id===studyFocusedId[kind]);
+  const current=index<0?null:filtered[index];
+  const done=familyList.filter(q=>statuses[q.id]==='finished').length;
+  const pct=familyList.length?Math.round(100*done/familyList.length):0;
+  const unit=isSheet?'Sheet':'Lecture';
+  const noun=isSheet?'questions':'examples';
+  const primaryLabel=isSheet?'Practice Sheets':'Solved Lecture Examples';
+  const accent=isSheet?'var(--ele-teal)':'var(--ele-blue)';
+  const chip=q=>`${isSheet?'Q':'EX'}${String(q.num).padStart(2,'0')}`;
+  const itemCode=q=>`${unit} ${String(q.sheet).padStart(2,'0')}  ·  ${chip(q)}`;
+  const statusText=s=>s==='finished'?'✓ Finished':s==='review'?'★ Review':'Not marked';
+  const statusClass=s=>s==='finished'?'done':s==='review'?'review':'';
+  area.innerHTML=`<section class="study-desk" style="--study-accent:${accent};--study-font-bump:${studyTextBump}px" aria-label="${primaryLabel} study workspace">
+    <div class="study-desk-summary">
+      <div class="study-desk-heading"><span class="eyebrow">FOCUS STUDY MODE</span><h3>${esc(primaryLabel)}</h3><p>Select a problem, work through it, then reveal the solution whenever you're ready.</p></div>
+      <div class="study-progress" aria-label="${done} of ${familyList.length} completed"><strong>${done}<small> / ${familyList.length}</small></strong><span>finished</span><div class="study-progress-bar"><i style="width:${pct}%"></i></div></div>
     </div>
-    <div class="sheet-filters"><div class="sheet-pick-wrap"><label for="sheetChoice">Practice sheet</label><select id="sheetChoice"><option value="all">All sheets (${familyList.length} questions)</option>${sheets.map(n=>`<option value="${n}" ${sheetNumber===String(n)?'selected':''}>Sheet ${String(n).padStart(2,'0')} — ${familyList.filter(q=>q.sheet===n).length} questions</option>`).join('')}</select></div><div class="sheet-pick-wrap"><label for="sheetStatus">Progress</label><select id="sheetStatus"><option value="all" ${sheetStatusFilter==='all'?'selected':''}>All questions</option><option value="todo" ${sheetStatusFilter==='todo'?'selected':''}>Not marked</option><option value="review" ${sheetStatusFilter==='review'?'selected':''}>For review</option><option value="finished" ${sheetStatusFilter==='finished'?'selected':''}>Finished</option></select></div><div class="sheet-pick-wrap sheet-search-wrap"><label for="sheetSearch">Search sheet questions</label><input id="sheetSearch" type="search" value="${esc(sheetSearch)}" placeholder="Question, formula, topic…"></div></div>
-    <div class="sheet-page-summary"><span><strong>${filtered.length}</strong> questions ${sheetNumber==='all'?'in this part':'in sheet '+sheetNumber}</span><span>Page ${sheetPage+1} of ${pages}</span></div>
-    <div class="sheet-problem-list" id="sheetProblemList"></div>
-    <div class="sheet-pager"><button type="button" class="btn outline" data-sheet-nav="prev" ${sheetPage===0?'disabled':''}>← Previous page</button><strong>${Math.min(sheetPage*perPage+1,filtered.length)}–${Math.min((sheetPage+1)*perPage,filtered.length)} / ${filtered.length}</strong><button type="button" class="btn outline" data-sheet-nav="next" ${sheetPage===pages-1?'disabled':''}>Next page →</button></div>`;
-  const list=$('#sheetProblemList');
-  if(!onPage.length)list.innerHTML='<div class="sheet-empty">No questions match these filters.</div>';
-  onPage.forEach(q=>{
-    const status=sheetStatus[q.id]||'';
-    const article=document.createElement('article');article.className='sheet-problem';
-    article.innerHTML=`<div class="sheet-problem-top"><div class="sheet-problem-number">${q.family==='thermo'?'THERMODYNAMICS':'FLUID MECHANICS'} <span>·</span> SHEET ${String(q.sheet).padStart(2,'0')} <span>·</span> Q${String(q.num).padStart(2,'0')}</div><span class="sheet-status-badge ${status}">${status==='finished'?'✓ Finished':status==='review'?'★ Review':'Practice'}</span></div><h3>${esc(q.title)}</h3><div class="sheet-question-body"></div>${q.diagram&&SHEET_FIGURES[q.diagram]?`<div class="sheet-figure" role="group" aria-label="Diagram for question">${SHEET_FIGURES[q.diagram]}</div>`:''}<div class="sheet-problem-actions"><button type="button" class="btn primary sheet-reveal-btn" aria-expanded="false">Show answer &amp; steps ↓</button><button type="button" class="btn outline sheet-copy">⧉ Copy Q &amp; A</button><button type="button" class="btn outline sheet-finished ${status==='finished'?'selected':''}">${status==='finished'?'✓ Finished':'Mark finished'}</button><button type="button" class="btn outline sheet-review ${status==='review'?'selected':''}">${status==='review'?'★ Review':'Mark for review'}</button></div><div class="sheet-solution" hidden><span class="sheet-solution-kicker">WORKED SOLUTION</span><ol class="sheet-solution-steps"></ol><div class="sheet-final-answer"><span>FINAL ANSWER</span><strong></strong></div></div>`;
-    article.querySelector('.sheet-question-body').textContent=q.question;
-    const sol=article.querySelector('.sheet-solution');
-    const ol=article.querySelector('.sheet-solution-steps');
-    q.steps.forEach(step=>{const li=document.createElement('li');li.textContent=step.replace(/^\d\d\.\s*/,'');ol.append(li)});
-    article.querySelector('.sheet-final-answer strong').textContent=q.answer;
-    article.querySelector('.sheet-reveal-btn').onclick=e=>{sol.hidden=!sol.hidden;const shown=!sol.hidden;e.currentTarget.setAttribute('aria-expanded',String(shown));e.currentTarget.textContent=shown?'Hide answer & steps ↑':'Show answer & steps ↓';article.classList.toggle('sheet-revealed',shown);};
-    article.querySelector('.sheet-copy').onclick=async e=>{const copy=`${q.family==='thermo'?'Thermodynamics':'Fluid Mechanics'} · Sheet ${q.sheet} · Question ${q.num}: ${q.title}\n${q.question}\n\nWorked solution:\n${q.steps.join('\n')}\n\nAnswer: ${q.answer}`;const ok=await writeClipboard(copy);e.currentTarget.textContent=ok?'✓ Copied':'Copy unavailable';setTimeout(()=>{if(e.currentTarget.isConnected)e.currentTarget.textContent='⧉ Copy Q & A';},1400);};
-    const update=(mark)=>{if(sheetStatus[q.id]===mark)delete sheetStatus[q.id];else sheetStatus[q.id]=mark;saveSheetStatus();article.querySelector('.sheet-status-badge').textContent=sheetStatus[q.id]==='finished'?'✓ Finished':sheetStatus[q.id]==='review'?'★ Review':'Practice';article.querySelector('.sheet-status-badge').className='sheet-status-badge '+(sheetStatus[q.id]||'');article.querySelector('.sheet-finished').textContent=sheetStatus[q.id]==='finished'?'✓ Finished':'Mark finished';article.querySelector('.sheet-review').textContent=sheetStatus[q.id]==='review'?'★ Review':'Mark for review';article.querySelector('.sheet-finished').classList.toggle('selected',sheetStatus[q.id]==='finished');article.querySelector('.sheet-review').classList.toggle('selected',sheetStatus[q.id]==='review');const fam=familyList.filter(t=>sheetStatus[t.id]==='finished').length;const score=$('.sheet-progress-indicator strong');if(score)score.innerHTML=fam+'<small> / '+familyList.length+'</small>';const bar=$('.sheet-mini-progress i');if(bar)bar.style.width=(familyList.length?100*fam/familyList.length:0)+'%';};
-    article.querySelector('.sheet-finished').onclick=()=>update('finished');article.querySelector('.sheet-review').onclick=()=>update('review');
-    list.append(article);
+    <div class="study-family" role="group" aria-label="Subject">
+      <button type="button" class="study-family-choice ${family==='thermo'?'active':''}" data-study-family="thermo" aria-pressed="${family==='thermo'}"><span>♨ Thermodynamics</span><small>${allItems.filter(q=>q.family==='thermo').length}</small></button>
+      <button type="button" class="study-family-choice ${family==='fluid'?'active':''}" data-study-family="fluid" aria-pressed="${family==='fluid'}"><span>◈ Fluid Mechanics</span><small>${allItems.filter(q=>q.family==='fluid').length}</small></button>
+    </div>
+    <div class="study-filters">
+      <label class="study-filter-item"><span>${unit}</span><select id="studyUnitFilter"><option value="all">All ${unit.toLowerCase()}s (${familyList.length})</option>${availableNumbers.map(n=>`<option value="${n}" ${activeNumber===String(n)?'selected':''}>${unit} ${String(n).padStart(2,'0')} (${familyList.filter(q=>q.sheet===n).length})</option>`).join('')}</select></label>
+      <label class="study-filter-item"><span>Progress</span><select id="studyProgressFilter"><option value="all" ${progressFilter==='all'?'selected':''}>All</option><option value="todo" ${progressFilter==='todo'?'selected':''}>Not marked</option><option value="review" ${progressFilter==='review'?'selected':''}>For review</option><option value="finished" ${progressFilter==='finished'?'selected':''}>Finished</option></select></label>
+      <label class="study-filter-item study-filter-search"><span>Find a ${isSheet?'question':'lecture example'}</span><input id="studySearch" type="search" placeholder="Search topics, questions, formulas…" value="${esc(query)}"></label>
+    </div>
+    <div class="study-desk-layout">
+      <aside class="study-questions" aria-label="Problem navigator">
+        <div class="study-questions-head"><div><strong>Problem list</strong><small>${filtered.length} ${noun}</small></div><span class="study-current-counter">${current?`${index+1} / ${filtered.length}`:'0 / 0'}</span></div>
+        <div class="study-question-list" id="studyQuestionList">
+          ${filtered.map((q,i)=>`<button type="button" class="study-question-item ${q.id===studyFocusedId[kind]?'active':''}" data-study-select="${esc(q.id)}" aria-current="${q.id===studyFocusedId[kind]?'true':'false'}"><span class="study-question-index">${i+1}</span><span class="study-question-item-body"><span class="study-question-code">${esc(itemCode(q))}</span><span class="study-question-name">${esc(q.title)}</span></span><span class="study-question-mark ${statusClass(statuses[q.id])}" aria-label="${statusText(statuses[q.id])}">${statuses[q.id]==='finished'?'✓':statuses[q.id]==='review'?'★':'·'}</span></button>`).join('')||'<p class="study-nothing">No matching problems. Try another filter.</p>'}
+        </div>
+      </aside>
+      ${current?`<article class="study-reading" id="studyReading" aria-label="Selected ${isSheet?'question':'example'}">
+        <div class="study-reading-header"><div><span class="study-overline">${esc(family==='thermo'?'THERMODYNAMICS':'FLUID MECHANICS')} <b>·</b> ${esc(itemCode(current))}</span><h3>${esc(current.title)}</h3>${!isSheet?`<span class="study-kind">${esc(current.kind||'Worked example')}</span>`:''}</div><span class="study-mark ${statusClass(statuses[current.id])}">${statusText(statuses[current.id])}</span></div>
+        <div class="study-section-label"><span class="study-section-number">01</span><span>${isSheet?'Problem':'Example'}</span></div>
+        <div class="study-question-statement" id="studyStatement"></div>
+        ${current.diagram&&allFigures[current.diagram]?`<figure class="study-figure"><div class="study-figure-art">${allFigures[current.diagram]}</div><figcaption>Digital diagram from the supplied ${isSheet?'sheet':'lecture'}</figcaption></figure>`:''}
+        <div class="study-reading-actions">
+          <button type="button" class="btn primary study-answer-toggle" aria-expanded="${studyAnswerOpen[kind]}">${studyAnswerOpen[kind]?'Hide solution ↑':'Show solution & steps ↓'}</button>
+          <button type="button" class="btn outline study-copy" title="Copy question and complete worked solution">⧉ Copy Q &amp; A</button>
+          <button type="button" class="btn outline study-finish ${statuses[current.id]==='finished'?'selected':''}" aria-pressed="${statuses[current.id]==='finished'}">${statuses[current.id]==='finished'?'✓ Finished':'✓ Mark finished'}</button>
+          <button type="button" class="btn outline study-review ${statuses[current.id]==='review'?'selected':''}" aria-pressed="${statuses[current.id]==='review'}">${statuses[current.id]==='review'?'★ For review':'☆ Mark for review'}</button>
+        </div>
+        <div class="study-worked-solution" id="studyWorked" ${studyAnswerOpen[kind]?'':'hidden'}>
+          <div class="study-section-label"><span class="study-section-number">02</span><span>Worked solution</span></div>
+          <div class="study-solution-intro">Follow each step in order</div>
+          <ol class="study-steps">${(current.steps||[]).map((step,i)=>`<li><span class="study-step-index">${String(i+1).padStart(2,'0')}</span><p>${esc(String(step).replace(/^\d+[.\s]+/,''))}</p></li>`).join('')}</ol>
+          <div class="study-answer-box"><span>FINAL ANSWER</span><strong>${esc(current.answer||'')}</strong></div>
+          ${current.note?`<p class="study-note">${esc(current.note)}</p>`:''}
+        </div>
+        <div class="study-reading-footer">
+          <button type="button" class="study-nav-button" data-study-move="prev" ${index===0?'disabled':''}>← Previous</button>
+          <div class="study-reading-tools"><span>${index+1} of ${filtered.length}</span><div class="study-type-controls" role="group" aria-label="Adjust text size"><button type="button" data-study-font="down" title="Smaller text" aria-label="Smaller text" ${studyTextBump===0?'disabled':''}>A−</button><button type="button" data-study-font="up" title="Larger text" aria-label="Larger text" ${studyTextBump===5?'disabled':''}>A+</button></div></div>
+          <button type="button" class="study-nav-button next" data-study-move="next" ${index===filtered.length-1?'disabled':''}>Next →</button>
+        </div>
+      </article>`:`<section class="study-reading study-empty"><h3>No matching ${noun}</h3><p>Try changing the subject, ${unit.toLowerCase()}, search, or progress filter.</p></section>`}
+    </div>
+  </section>`;
+  const render=()=>renderStudyWorkspace(kind);
+  if(current){
+    area.querySelector('#studyStatement').textContent=current.question;
+    const stepList=area.querySelectorAll('.study-steps p');
+    (current.steps||[]).forEach((step,i)=>{if(stepList[i])stepList[i].textContent=String(step).replace(/^\d+[.\s]+/,'');});
+  }
+  area.querySelectorAll('[data-study-family]').forEach(button=>button.onclick=()=>{
+    if(isSheet){sheetFamily=button.dataset.studyFamily;sheetNumber='all';sheetPage=0;}
+    else{lectureFamily=button.dataset.studyFamily;lectureNumber='all';lecturePage=0;}
+    studyFocusedId[kind]=null;studyAnswerOpen[kind]=false;render();
   });
-  attach('[data-sheet-family]',e=>{sheetFamily=e.currentTarget.dataset.sheetFamily;sheetNumber='all';sheetPage=0;renderSheetLibrary();});
-  $('#sheetChoice').onchange=e=>{sheetNumber=e.currentTarget.value;sheetPage=0;renderSheetLibrary();};
-  $('#sheetStatus').onchange=e=>{sheetStatusFilter=e.currentTarget.value;sheetPage=0;renderSheetLibrary();};
-  $('#sheetSearch').oninput=e=>{const pos=e.currentTarget.selectionStart;sheetSearch=e.currentTarget.value;sheetPage=0;renderSheetLibrary();const field=$('#sheetSearch');field?.focus();field?.setSelectionRange(pos,pos);};
-  attach('[data-sheet-nav]',e=>{sheetPage+=e.currentTarget.dataset.sheetNav==='next'?1:-1;renderSheetLibrary();$('#sheetPracticeArea')?.scrollIntoView({behavior:'smooth',block:'start'});});
+  area.querySelector('#studyUnitFilter').onchange=e=>{
+    if(isSheet)sheetNumber=e.target.value;else lectureNumber=e.target.value;
+    studyFocusedId[kind]=null;studyAnswerOpen[kind]=false;render();
+  };
+  area.querySelector('#studyProgressFilter').onchange=e=>{
+    if(isSheet)sheetStatusFilter=e.target.value;else lectureStatusFilter=e.target.value;
+    studyFocusedId[kind]=null;studyAnswerOpen[kind]=false;render();
+  };
+  area.querySelector('#studySearch').oninput=e=>{
+    const value=e.target.value,pos=e.target.selectionStart;
+    if(isSheet)sheetSearch=value;else lectureSearch=value;
+    studyFocusedId[kind]=null;studyAnswerOpen[kind]=false;render();
+    const input=area.querySelector('#studySearch');if(input){input.focus();try{input.setSelectionRange(pos,pos);}catch{}}
+  };
+  area.querySelectorAll('[data-study-select]').forEach(button=>button.onclick=()=>{
+    if(studyFocusedId[kind]===button.dataset.studySelect)return;
+    studyFocusedId[kind]=button.dataset.studySelect;studyAnswerOpen[kind]=false;render();
+    area.querySelector('.study-reading')?.scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
+  if(current){
+    area.querySelector('.study-answer-toggle').onclick=e=>{
+      studyAnswerOpen[kind]=!studyAnswerOpen[kind];
+      const opened=studyAnswerOpen[kind],panel=area.querySelector('#studyWorked');
+      panel.hidden=!opened;e.currentTarget.setAttribute('aria-expanded',String(opened));
+      e.currentTarget.textContent=opened?'Hide solution ↑':'Show solution & steps ↓';
+      if(opened)math();
+    };
+    area.querySelector('.study-copy').onclick=async e=>{
+      const payload=`${family==='thermo'?'Thermodynamics':'Fluid Mechanics'} · ${unit} ${current.sheet} · ${isSheet?'Question':'Example'} ${current.num}: ${current.title}\n${current.question}\n\nWorked solution:\n${(current.steps||[]).join('\n')}\n\nAnswer: ${current.answer||''}${current.note?'\n\nNote: '+current.note:''}`;
+      const ok=await writeClipboard(payload);e.currentTarget.textContent=ok?'✓ Copied':'Copy unavailable';
+      setTimeout(()=>{if(e.currentTarget?.isConnected)e.currentTarget.textContent='⧉ Copy Q & A';},1400);
+    };
+    const setMark=mark=>{
+      if(statuses[current.id]===mark)delete statuses[current.id];else statuses[current.id]=mark;
+      saveStatus();render();
+    };
+    area.querySelector('.study-finish').onclick=()=>setMark('finished');
+    area.querySelector('.study-review').onclick=()=>setMark('review');
+    area.querySelectorAll('[data-study-move]').forEach(button=>button.onclick=()=>{
+      const next=index+(button.dataset.studyMove==='next'?1:-1);
+      if(next<0||next>=filtered.length)return;
+      studyFocusedId[kind]=filtered[next].id;studyAnswerOpen[kind]=false;render();
+      area.querySelector('.study-reading')?.scrollIntoView({behavior:'smooth',block:'nearest'});
+    });
+    area.querySelectorAll('[data-study-font]').forEach(button=>button.onclick=()=>{
+      studyTextBump=Math.max(0,Math.min(5,studyTextBump+(button.dataset.studyFont==='up'?1:-1)));
+      try{localStorage.setItem(STUDY_TEXT_SIZE_KEY,String(studyTextBump));}catch{}
+      area.querySelector('.study-desk')?.style.setProperty('--study-font-bump',studyTextBump+'px');
+      area.querySelector('[data-study-font="down"]').disabled=studyTextBump===0;
+      area.querySelector('[data-study-font="up"]').disabled=studyTextBump===5;
+    });
+    const activeNav=area.querySelector('.study-question-item.active');
+    if(activeNav&&area.querySelector('.study-question-list')?.scrollTop===0 && index>8){
+      activeNav.scrollIntoView({block:'nearest'});
+    }
+  }
   math();
 }
-
-function renderLectureLibrary(){
-  const area=$('#lecturePracticeArea');if(!area)return;
-  const familyList=LECTURE_LIBRARY.filter(q=>q.family===lectureFamily);
-  const sheets=[...new Set(familyList.map(q=>q.sheet))].sort((a,b)=>a-b);
-  if(lectureNumber!=='all'&&!sheets.some(n=>String(n)===lectureNumber))lectureNumber='all';
-  const phrase=lectureSearch.trim().toLowerCase();
-  const filtered=familyList.filter(q=>(lectureNumber==='all'||String(q.sheet)===lectureNumber) &&
-    (!phrase||(q.title+' '+q.question+' '+q.id).toLowerCase().includes(phrase)) &&
-    (lectureStatusFilter==='all'||(lectureStatusFilter==='todo'&&!lectureStatus[q.id])||lectureStatus[q.id]===lectureStatusFilter));
-  const perPage=8,pages=Math.max(1,Math.ceil(filtered.length/perPage));lecturePage=Math.max(0,Math.min(lecturePage,pages-1));
-  const onPage=filtered.slice(lecturePage*perPage,(lecturePage+1)*perPage);
-  const finished=familyList.filter(q=>lectureStatus[q.id]==='finished').length;
-  const pct=familyList.length?Math.round(100*finished/familyList.length):0;
-  area.innerHTML=`
-    <div class="sheet-nav-hero"><div><span class="eyebrow">STUDY MODE · QUESTIONS FIRST</span><h3>Study one solved lecture example at a time.</h3><p>All answers and solution steps are hidden by default. Figures are redrawn digitally from the provided lecture schematics, never taken from outside sources.</p></div><div class="sheet-progress-indicator"><strong>${finished}<small> / ${familyList.length}</small></strong><span>Finished</span><div class="sheet-mini-progress"><i style="width:${pct}%"></i></div></div></div>
-    <div class="sheet-family-tabs" role="group" aria-label="Choose part of course">
-      <button class="sheet-family-tab ${lectureFamily==='thermo'?'active':''}" data-sheet-family="thermo">♨ Thermodynamics <span>${LECTURE_LIBRARY.filter(q=>q.family==='thermo').length}</span></button>
-      <button class="sheet-family-tab ${lectureFamily==='fluid'?'active':''}" data-sheet-family="fluid">◈ Fluid Mechanics <span>${LECTURE_LIBRARY.filter(q=>q.family==='fluid').length}</span></button>
-    </div>
-    <div class="sheet-filters"><div class="sheet-pick-wrap"><label for="sheetChoice">Lecture</label><select id="sheetChoice"><option value="all">All lectures (${familyList.length} examples)</option>${sheets.map(n=>`<option value="${n}" ${lectureNumber===String(n)?'selected':''}>Lecture ${String(n).padStart(2,'0')} — ${familyList.filter(q=>q.sheet===n).length} examples</option>`).join('')}</select></div><div class="sheet-pick-wrap"><label for="lectureStatus">Progress</label><select id="lectureStatus"><option value="all" ${lectureStatusFilter==='all'?'selected':''}>All examples</option><option value="todo" ${lectureStatusFilter==='todo'?'selected':''}>Not marked</option><option value="review" ${lectureStatusFilter==='review'?'selected':''}>For review</option><option value="finished" ${lectureStatusFilter==='finished'?'selected':''}>Finished</option></select></div><div class="sheet-pick-wrap sheet-search-wrap"><label for="lectureSearch">Search lecture examples</label><input id="lectureSearch" type="search" value="${esc(lectureSearch)}" placeholder="Question, formula, topic…"></div></div>
-    <div class="sheet-page-summary"><span><strong>${filtered.length}</strong> examples ${lectureNumber==='all'?'in this part':'in lecture '+lectureNumber}</span><span>Page ${lecturePage+1} of ${pages}</span></div>
-    <div class="sheet-problem-list" id="sheetProblemList"></div>
-    <div class="sheet-pager"><button type="button" class="btn outline" data-sheet-nav="prev" ${lecturePage===0?'disabled':''}>← Previous page</button><strong>${Math.min(lecturePage*perPage+1,filtered.length)}–${Math.min((lecturePage+1)*perPage,filtered.length)} / ${filtered.length}</strong><button type="button" class="btn outline" data-sheet-nav="next" ${lecturePage===pages-1?'disabled':''}>Next page →</button></div>`;
-  const list=$('#sheetProblemList');
-  if(!onPage.length)list.innerHTML='<div class="sheet-empty">No examples match these filters.</div>';
-  onPage.forEach(q=>{
-    const status=lectureStatus[q.id]||'';
-    const article=document.createElement('article');article.className='sheet-problem';
-    article.innerHTML=`<div class="sheet-problem-top"><div class="sheet-problem-number">${q.family==='thermo'?'THERMODYNAMICS':'FLUID MECHANICS'} <span>·</span> LECTURE ${String(q.lecture).padStart(2,'0')} <span>·</span> EX ${String(q.num).padStart(2,'0')}</div><span class="sheet-status-badge ${status}">${status==='finished'?'✓ Finished':status==='review'?'★ Review':'Example'}</span></div><h3>${esc(q.title)}</h3><span class="lecture-example-kind">${esc(q.kind||'Example')}</span><div class="sheet-question-body"></div>${q.diagram&&LECTURE_FIGURES[q.diagram]?`<div class="sheet-figure" role="group" aria-label="Diagram for question">${LECTURE_FIGURES[q.diagram]}</div>`:''}<div class="sheet-problem-actions"><button type="button" class="btn primary sheet-reveal-btn" aria-expanded="false">Show answer &amp; steps ↓</button><button type="button" class="btn outline sheet-copy">⧉ Copy Q &amp; A</button><button type="button" class="btn outline sheet-finished ${status==='finished'?'selected':''}">${status==='finished'?'✓ Finished':'Mark finished'}</button><button type="button" class="btn outline sheet-review ${status==='review'?'selected':''}">${status==='review'?'★ Review':'Mark for review'}</button></div><div class="sheet-solution" hidden><span class="sheet-solution-kicker">WORKED SOLUTION</span><ol class="sheet-solution-steps"></ol><div class="sheet-final-answer"><span>FINAL ANSWER</span><strong></strong></div>${q.note?`<p class="lecture-example-note">${esc(q.note)}</p>`:''}</div>`;
-    article.querySelector('.sheet-question-body').textContent=q.question;
-    const sol=article.querySelector('.sheet-solution');
-    const ol=article.querySelector('.sheet-solution-steps');
-    q.steps.forEach(step=>{const li=document.createElement('li');li.textContent=step.replace(/^\d\d\.\s*/,'');ol.append(li)});
-    article.querySelector('.sheet-final-answer strong').textContent=q.answer;
-    article.querySelector('.sheet-reveal-btn').onclick=e=>{sol.hidden=!sol.hidden;const shown=!sol.hidden;e.currentTarget.setAttribute('aria-expanded',String(shown));e.currentTarget.textContent=shown?'Hide answer & steps ↑':'Show answer & steps ↓';article.classList.toggle('sheet-revealed',shown);};
-    article.querySelector('.sheet-copy').onclick=async e=>{const copy=`${q.family==='thermo'?'Thermodynamics':'Fluid Mechanics'} · Lecture ${q.lecture} · Example ${q.num}: ${q.title}\n${q.question}\n\nWorked solution:\n${q.steps.join('\n')}\n\nAnswer: ${q.answer}`;const ok=await writeClipboard(copy);e.currentTarget.textContent=ok?'✓ Copied':'Copy unavailable';setTimeout(()=>{if(e.currentTarget.isConnected)e.currentTarget.textContent='⧉ Copy Q & A';},1400);};
-    const update=(mark)=>{if(lectureStatus[q.id]===mark)delete lectureStatus[q.id];else lectureStatus[q.id]=mark;saveLectureStatus();article.querySelector('.sheet-status-badge').textContent=lectureStatus[q.id]==='finished'?'✓ Finished':lectureStatus[q.id]==='review'?'★ Review':'Example';article.querySelector('.sheet-status-badge').className='sheet-status-badge '+(lectureStatus[q.id]||'');article.querySelector('.sheet-finished').textContent=lectureStatus[q.id]==='finished'?'✓ Finished':'Mark finished';article.querySelector('.sheet-review').textContent=lectureStatus[q.id]==='review'?'★ Review':'Mark for review';article.querySelector('.sheet-finished').classList.toggle('selected',lectureStatus[q.id]==='finished');article.querySelector('.sheet-review').classList.toggle('selected',lectureStatus[q.id]==='review');const fam=familyList.filter(t=>lectureStatus[t.id]==='finished').length;const score=$('.sheet-progress-indicator strong');if(score)score.innerHTML=fam+'<small> / '+familyList.length+'</small>';const bar=$('.sheet-mini-progress i');if(bar)bar.style.width=(familyList.length?100*fam/familyList.length:0)+'%';};
-    article.querySelector('.sheet-finished').onclick=()=>update('finished');article.querySelector('.sheet-review').onclick=()=>update('review');
-    list.append(article);
-  });
-  attach('[data-sheet-family]',e=>{lectureFamily=e.currentTarget.dataset.sheetFamily;lectureNumber='all';lecturePage=0;renderLectureLibrary();});
-  $('#sheetChoice').onchange=e=>{lectureNumber=e.currentTarget.value;lecturePage=0;renderLectureLibrary();};
-  $('#lectureStatus').onchange=e=>{lectureStatusFilter=e.currentTarget.value;lecturePage=0;renderLectureLibrary();};
-  $('#lectureSearch').oninput=e=>{const pos=e.currentTarget.selectionStart;lectureSearch=e.currentTarget.value;lecturePage=0;renderLectureLibrary();const field=$('#lectureSearch');field?.focus();field?.setSelectionRange(pos,pos);};
-  attach('[data-sheet-nav]',e=>{lecturePage+=e.currentTarget.dataset.sheetNav==='next'?1:-1;renderLectureLibrary();$('#lecturePracticeArea')?.scrollIntoView({behavior:'smooth',block:'start'});});
-  math();
-}
-
-
 
 function renderNadaBoards(){
   const area=$('#nadaBoardsArea');if(!area)return;
