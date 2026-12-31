@@ -1066,39 +1066,70 @@ function renderLectureLibrary(){
 }
 
 
+
 function renderNadaBoards(){
   const area=$('#nadaBoardsArea');if(!area)return;
   const phrase=boardSearch.trim().toLowerCase();
-  const filtered=NADA_BOARD_LIBRARY.filter(q=>(!phrase||(q.title+' '+q.summary+' '+(q.source||'')).toLowerCase().includes(phrase)) &&
+  const filtered=NADA_BOARD_LIBRARY.filter(q=>(!phrase||(q.title+' '+q.summary+' '+(q.source||'')+' '+(q.takeaway||'')).toLowerCase().includes(phrase)) &&
     (boardStatusFilter==='all'||(boardStatusFilter==='todo'&&!boardStatus[q.id])||boardStatus[q.id]===boardStatusFilter));
-  const perPage=6,pages=Math.max(1,Math.ceil(filtered.length/perPage));boardPage=Math.max(0,Math.min(boardPage,pages-1));
-  const onPage=filtered.slice(boardPage*perPage,(boardPage+1)*perPage);
+  if(!filtered.length){
+    area.innerHTML=`<div class="sheet-nav-hero"><div><span class="eyebrow">DIGITAL BOARD NOTES</span><h3>Boards of Eng. Nada</h3><p>No boards match these filters.</p></div></div>`;
+    return;
+  }
+  if(!window.activeNadaBoardId || !filtered.some(b=>b.id===window.activeNadaBoardId))window.activeNadaBoardId=filtered[0].id;
+  const current=filtered.find(b=>b.id===window.activeNadaBoardId)||filtered[0];
   const finished=NADA_BOARD_LIBRARY.filter(q=>boardStatus[q.id]==='finished').length;
   const pct=NADA_BOARD_LIBRARY.length?Math.round(100*finished/NADA_BOARD_LIBRARY.length):0;
   area.innerHTML=`
-    <div class="sheet-nav-hero"><div><span class="eyebrow">DIGITAL BOARD NOTES</span><h3>Study the boards in a clearer digital layout.</h3><p>Each board is reorganized into clean sections so formulas, steps and ideas are easier to read than on the original classroom board photos.</p></div><div class="sheet-progress-indicator"><strong>${finished}<small> / ${NADA_BOARD_LIBRARY.length}</small></strong><span>Finished</span><div class="sheet-mini-progress"><i style="width:${pct}%"></i></div></div></div>
-    <div class="sheet-filters"><div class="sheet-pick-wrap"><label for="boardStatus">Progress</label><select id="boardStatus"><option value="all" ${boardStatusFilter==='all'?'selected':''}>All boards</option><option value="todo" ${boardStatusFilter==='todo'?'selected':''}>Not marked</option><option value="review" ${boardStatusFilter==='review'?'selected':''}>For review</option><option value="finished" ${boardStatusFilter==='finished'?'selected':''}>Finished</option></select></div><div class="sheet-pick-wrap sheet-search-wrap"><label for="boardSearch">Search boards</label><input id="boardSearch" type="search" value="${esc(boardSearch)}" placeholder="Title, formula, topic…"></div></div>
-    <div class="sheet-page-summary"><span><strong>${filtered.length}</strong> boards available</span><span>Page ${boardPage+1} of ${pages}</span></div>
-    <div class="sheet-problem-list" id="boardsList"></div>
-    <div class="sheet-pager"><button type="button" class="btn outline" data-board-nav="prev" ${boardPage===0?'disabled':''}>← Previous page</button><strong>${Math.min(boardPage*perPage+1,filtered.length)}–${Math.min((boardPage+1)*perPage,filtered.length)} / ${filtered.length}</strong><button type="button" class="btn outline" data-board-nav="next" ${boardPage===pages-1?'disabled':''}>Next page →</button></div>`;
-  const list=$('#boardsList');
-  if(!onPage.length)list.innerHTML='<div class="sheet-empty">No boards match these filters.</div>';
-  onPage.forEach(q=>{
-    const status=boardStatus[q.id]||'';
-    const article=document.createElement('article');article.className='sheet-problem board-problem';
-    article.innerHTML=`<div class="sheet-problem-top"><div class="sheet-problem-number">BOARD OF ENG. NADA <span>·</span> ${String(q.board).padStart(2,'0')}</div><span class="sheet-status-badge ${status}">${status==='finished'?'✓ Finished':status==='review'?'★ Review':'Board'}</span></div><h3>${esc(q.title)}</h3><span class="lecture-example-kind">${esc(q.source||'Uploaded board source')}</span><div class="board-summary">${esc(q.summary||'')}</div>${q.figure&&NADA_BOARD_FIGURES[q.figure]?`<div class="sheet-figure board-figure" role="group" aria-label="Board visual">${NADA_BOARD_FIGURES[q.figure]}</div>`:''}<div class="sheet-problem-actions"><button type="button" class="btn primary sheet-reveal-btn" aria-expanded="false">Show digital board ↓</button><button type="button" class="btn outline sheet-copy">⧉ Copy board notes</button><button type="button" class="btn outline sheet-finished ${status==='finished'?'selected':''}">${status==='finished'?'✓ Finished':'Mark finished'}</button><button type="button" class="btn outline sheet-review ${status==='review'?'selected':''}">${status==='review'?'★ Review':'Mark for review'}</button></div><div class="sheet-solution board-detail" hidden>${(q.sections||[]).map(sec=>`<div class="board-note-group"><h4>${esc(sec.title)}</h4><ul>${(sec.lines||[]).map(line=>`<li>${esc(line)}</li>`).join('')}</ul></div>`).join('')}<div class="sheet-final-answer"><span>KEY TAKEAWAY</span><strong>${esc(q.takeaway||'')}</strong></div></div>`;
-    article.querySelector('.sheet-reveal-btn').onclick=e=>{const sol=article.querySelector('.board-detail');sol.hidden=!sol.hidden;const shown=!sol.hidden;e.currentTarget.setAttribute('aria-expanded',String(shown));e.currentTarget.textContent=shown?'Hide digital board ↑':'Show digital board ↓';article.classList.toggle('sheet-revealed',shown);if(shown)math();};
-    article.querySelector('.sheet-copy').onclick=async e=>{const copy=[q.title,q.summary,'',...(q.sections||[]).flatMap(sec=>[sec.title+':',...(sec.lines||[]).map(x=>'• '+x), '']), 'Key takeaway: '+(q.takeaway||'')] .join('\n');const ok=await writeClipboard(copy);e.currentTarget.textContent=ok?'✓ Copied':'Copy unavailable';setTimeout(()=>{if(e.currentTarget.isConnected)e.currentTarget.textContent='⧉ Copy board notes';},1400);};
-    const update=(mark)=>{if(boardStatus[q.id]===mark)delete boardStatus[q.id];else boardStatus[q.id]=mark;saveBoardStatus();article.querySelector('.sheet-status-badge').textContent=boardStatus[q.id]==='finished'?'✓ Finished':boardStatus[q.id]==='review'?'★ Review':'Board';article.querySelector('.sheet-status-badge').className='sheet-status-badge '+(boardStatus[q.id]||'');article.querySelector('.sheet-finished').textContent=boardStatus[q.id]==='finished'?'✓ Finished':'Mark finished';article.querySelector('.sheet-review').textContent=boardStatus[q.id]==='review'?'★ Review':'Mark for review';article.querySelector('.sheet-finished').classList.toggle('selected',boardStatus[q.id]==='finished');article.querySelector('.sheet-review').classList.toggle('selected',boardStatus[q.id]==='review');const done=NADA_BOARD_LIBRARY.filter(t=>boardStatus[t.id]==='finished').length;const score=$('.sheet-progress-indicator strong');if(score)score.innerHTML=done+'<small> / '+NADA_BOARD_LIBRARY.length+'</small>';const bar=$('.sheet-mini-progress i');if(bar)bar.style.width=(NADA_BOARD_LIBRARY.length?100*done/NADA_BOARD_LIBRARY.length:0)+'%';};
-    article.querySelector('.sheet-finished').onclick=()=>update('finished');article.querySelector('.sheet-review').onclick=()=>update('review');
-    list.append(article);
+    <div class="sheet-nav-hero board-hero"><div><span class="eyebrow">DIGITAL TEACHING BOARD</span><h3>Boards of Eng. Nada</h3><p>These boards are rebuilt as clean digital teaching boards — same idea, same board flow, but clearer to read and easier to study.</p></div><div class="sheet-progress-indicator"><strong>${finished}<small> / ${NADA_BOARD_LIBRARY.length}</small></strong><span>Finished</span><div class="sheet-mini-progress"><i style="width:${pct}%"></i></div></div></div>
+    <div class="sheet-filters board-filters"><div class="sheet-pick-wrap"><label for="boardStatus">Progress</label><select id="boardStatus"><option value="all" ${boardStatusFilter==='all'?'selected':''}>All boards</option><option value="todo" ${boardStatusFilter==='todo'?'selected':''}>Not marked</option><option value="review" ${boardStatusFilter==='review'?'selected':''}>For review</option><option value="finished" ${boardStatusFilter==='finished'?'selected':''}>Finished</option></select></div><div class="sheet-pick-wrap sheet-search-wrap"><label for="boardSearch">Search boards</label><input id="boardSearch" type="search" value="${esc(boardSearch)}" placeholder="Board title, formula, topic…"></div></div>
+    <div class="teach-board-picker" role="tablist" aria-label="Choose board">${filtered.map((b,idx)=>`<button type="button" class="teach-board-tab ${b.id===current.id?'active':''}" data-board-id="${esc(b.id)}" role="tab" aria-selected="${b.id===current.id}"><span>Board ${String(b.board).padStart(2,'0')}</span><strong>${esc(b.title)}</strong></button>`).join('')}</div>
+    <article class="teach-board-shell">
+      <div class="teach-board-top">
+        <div>
+          <span class="teach-board-kicker">Boards of Eng. Nada · ${esc(current.source||'Uploaded board')}</span>
+          <h3>${esc(current.title)}</h3>
+          <p>${esc(current.summary||'')}</p>
+        </div>
+        <div class="teach-board-actions">
+          <span class="sheet-status-badge ${boardStatus[current.id]||''}">${boardStatus[current.id]==='finished'?'✓ Finished':boardStatus[current.id]==='review'?'★ Review':'Board note'}</span>
+          <button type="button" class="btn outline board-copy">⧉ Copy notes</button>
+          <button type="button" class="btn outline board-finished ${boardStatus[current.id]==='finished'?'selected':''}">${boardStatus[current.id]==='finished'?'✓ Finished':'Mark finished'}</button>
+          <button type="button" class="btn outline board-review ${boardStatus[current.id]==='review'?'selected':''}">${boardStatus[current.id]==='review'?'★ Review':'Mark for review'}</button>
+        </div>
+      </div>
+      <div class="teach-board-canvas">
+        <div class="teach-board-headerline">
+          <span class="chalk-dot"></span>
+          <span class="chalk-dot"></span>
+          <span class="chalk-dot"></span>
+          <strong>BOARD ${String(current.board).padStart(2,'0')}</strong>
+        </div>
+        <div class="teach-board-grid count-${Math.min((current.sections||[]).length,4)}">
+          ${current.figure&&NADA_BOARD_FIGURES[current.figure]?`<section class="board-note board-note-figure"><h4>Board sketch</h4><div class="board-sketch-wrap">${NADA_BOARD_FIGURES[current.figure]}</div></section>`:''}
+          ${(current.sections||[]).map((sec,idx)=>`<section class="board-note board-note-${(idx%4)+1}"><h4>${esc(sec.title)}</h4><ul>${(sec.lines||[]).map(line=>`<li>${esc(line)}</li>`).join('')}</ul></section>`).join('')}
+          <section class="board-note board-note-takeaway"><h4>Main idea</h4><p>${esc(current.takeaway||'')}</p></section>
+        </div>
+      </div>
+    </article>`;
+
+  attach('[data-board-id]',e=>{window.activeNadaBoardId=e.currentTarget.dataset.boardId;renderNadaBoards();});
+  $('#boardStatus').onchange=e=>{boardStatusFilter=e.currentTarget.value;renderNadaBoards();};
+  $('#boardSearch').oninput=e=>{const pos=e.currentTarget.selectionStart;boardSearch=e.currentTarget.value;renderNadaBoards();const field=$('#boardSearch');field?.focus();field?.setSelectionRange(pos,pos);};
+  const refreshStatus=()=>{
+    const done=NADA_BOARD_LIBRARY.filter(t=>boardStatus[t.id]==='finished').length;
+    const score=$('.sheet-progress-indicator strong');if(score)score.innerHTML=done+'<small> / '+NADA_BOARD_LIBRARY.length+'</small>';
+    const bar=$('.sheet-mini-progress i');if(bar)bar.style.width=(NADA_BOARD_LIBRARY.length?100*done/NADA_BOARD_LIBRARY.length:0)+'%';
+    renderNadaBoards();
+  };
+  $('.board-copy')?.addEventListener('click',async e=>{
+    const copy=[current.title,current.summary,'',...(current.sections||[]).flatMap(sec=>[sec.title+':',...(sec.lines||[]).map(x=>'• '+x), '']), 'Main idea: '+(current.takeaway||'')].join('\n');
+    const ok=await writeClipboard(copy);e.currentTarget.textContent=ok?'✓ Copied':'Copy unavailable';setTimeout(()=>{if(e.currentTarget.isConnected)e.currentTarget.textContent='⧉ Copy notes';},1400);
   });
-  $('#boardStatus').onchange=e=>{boardStatusFilter=e.currentTarget.value;boardPage=0;renderNadaBoards();};
-  $('#boardSearch').oninput=e=>{const pos=e.currentTarget.selectionStart;boardSearch=e.currentTarget.value;boardPage=0;renderNadaBoards();const field=$('#boardSearch');field?.focus();field?.setSelectionRange(pos,pos);};
-  attach('[data-board-nav]',e=>{boardPage+=e.currentTarget.dataset.boardNav==='next'?1:-1;renderNadaBoards();$('#nadaBoardsArea')?.scrollIntoView({behavior:'smooth',block:'start'});});
+  $('.board-finished')?.addEventListener('click',()=>{if(boardStatus[current.id]==='finished')delete boardStatus[current.id];else boardStatus[current.id]='finished';saveBoardStatus();refreshStatus();});
+  $('.board-review')?.addEventListener('click',()=>{if(boardStatus[current.id]==='review')delete boardStatus[current.id];else boardStatus[current.id]='review';saveBoardStatus();refreshStatus();});
   math();
 }
-
 
 
 
