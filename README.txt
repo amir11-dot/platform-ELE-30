@@ -1,5 +1,18 @@
-ELE 30s – Practice-sheet final answer update (only two website files)
+ELE 30s — Boards of Eng. Nada | DIGITAL-ONLY FIX
 
-Replace app.js and style.css in the existing GitHub website folder. Do not upload the original worksheet PDFs or edit the question data.
+This update removes the "Original board photo" option from the website.
+The existing Fluid Mechanics Lecture 8 digital whiteboard remains unchanged.
+All 13 boards stay in lecture order, including Lectures 10, 11, and 12.
 
-Practice Sheets now show answers transcribed from the printed original sheet keys, typeset with MathJax and separated into readable lines. Worked steps remain unchanged. A note appears when an original printed answer conflicts materially with the worked calculation or has an apparent unit error. All other course sections and Boards of Eng. Nada remain unchanged.
+For GitHub, upload the two individual JavaScript files to the directory that contains index.html:
+  app.js  (replace the existing file)
+  boards_eng_nada.js  (replace the existing file)
+
+Do not upload this ZIP directly into GitHub.
+No changes to index.html, style.css, exams, questions, or solutions are needed.
+
+Separate PDF downloads are provided alongside the GitHub update:
+  Boards_of_Eng_Nada_All_Digital_Lecture_Order.pdf (13 pages)
+  Boards_of_Eng_Nada_Fluid_Lectures_8_10_11_12_Digital.pdf (4 pages)
+
+All pages in these PDFs are digital whiteboard drawings; the duplicate classroom photograph has been removed.

@@ -1646,7 +1646,10 @@ const NADA_LECTURE_ORDER={
   NADA_OPEN_EX:{course:'thermo',lecture:5},
   NADA_RANKINE:{course:'thermo',lecture:6},
   NADA_FLUID_SECTION1:{course:'fluid',lecture:8},
-  NADA_FLUID_SECTION2:{course:'fluid',lecture:9}
+  NADA_FLUID_SECTION2:{course:'fluid',lecture:9},
+  NADA_FLUID_L10_GATES:{course:'fluid',lecture:10},
+  NADA_FLUID_L11_KINEMATICS:{course:'fluid',lecture:11},
+  NADA_FLUID_L12_BERNOULLI:{course:'fluid',lecture:12}
 };
 function getNadaLecture(b){return NADA_LECTURE_ORDER[b.id]||{course:'other',lecture:99};}
 function getNadaCourseName(b){const m=getNadaLecture(b);return m.course==='thermo'?'Thermodynamics':m.course==='fluid'?'Fluid Mechanics':'Other boards';}
