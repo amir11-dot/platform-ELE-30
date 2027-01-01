@@ -546,93 +546,188 @@ const BOOK_MATH_GREEK={
 };
 const BOOK_SUBSCRIPT={'₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9','ₐ':'a','ₑ':'e','ₕ':'h','ᵢ':'i','ⱼ':'j','ₖ':'k','ₗ':'l','ₘ':'m','ₙ':'n','ₒ':'o','ₚ':'p','ᵣ':'r','ₛ':'s','ₜ':'t','ᵤ':'u','ᵥ':'v','ₓ':'x','ᶠ':'f','ᵍ':'g'};
 const BOOK_SUPERSCRIPT={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-','⁺':'+'};
-function bookLatex(raw){
-  let t=String(raw).trim();
-  if(!t)return '';
-  // Fraction conversion occurs before subscript conversion so tokens remain unambiguous.
+/* Source-faithful textbook typesetting for all problem content.
+ * Preserve the wording/calculations. Show ratios as readable fractions, while
+ * keeping engineering units upright and compact (never a tall fraction).
+ * Multi-equality calculation steps are displayed as aligned equations. */
+const BOOK_UNIT_PART = '(?:kJ|MJ|kPa|MPa|Pa|kg|mol|kmol|bar|kW|MW|mm|cm|m|s|K|J|N|W|L|Hz|m[²³]|s[²³])';
+const BOOK_UNIT_RE = new RegExp(`(?<![A-Za-z0-9])(${BOOK_UNIT_PART})\\s*\\/\\s*(\\([^()]{1,24}\\)|${BOOK_UNIT_PART}(?:[²³]|\\^\\d+)?)`,'g');
+function bookUnitToTex(unit){
+  return String(unit).trim()
+    .replace(/([A-Za-z]+)([²³]|\^\d+)?/g,(_,name,power)=>`\\mathrm{${name}}${power?`^{${power==='²'?'2':power==='³'?'3':power.slice(1)}}`:''}`)
+    .replace(/·|×/g,'\\cdot ').replace(/\s+/g,'');
+}
+function bookMakeUnit(numerator,denominator){
+  let den=String(denominator).trim();
+  if(den.startsWith('(')&&den.endsWith(')'))den=den.slice(1,-1);
+  return `${bookUnitToTex(numerator)}/${/[·×]/.test(den)?`(${bookUnitToTex(den)})`:bookUnitToTex(den)}`;
+}
+function bookProtectUnits(str){
+  const saved=[];
+  const input=String(str).replace(BOOK_UNIT_RE,(_,n,d)=>{
+    const key=`¤${saved.length}¤`;saved.push(bookMakeUnit(n,d));return key;
+  });
+  return {input,saved};
+}
+function bookRestoreUnits(str,saved){return String(str).replace(/¤(\d+)¤/g,(_,i)=>saved[Number(i)]||'');}
+function bookStripGrouping(t){
+  let s=String(t).trim();
+  if(!s.startsWith('(')||!s.endsWith(')'))return s;
+  let depth=0;
+  for(let i=0;i<s.length;i++){
+    if(s[i]==='(')depth++;
+    else if(s[i]===')')depth--;
+    if(depth===0&&i<s.length-1)return s;
+  }
+  return depth===0?s.slice(1,-1):s;
+}
+function bookSplitOutside(str, characters){
+  const out=[];let current='',level=0;
+  for(let i=0;i<str.length;i++){
+    const ch=str[i];
+    if(ch==='('||ch==='{')level++;
+    if(ch===')'||ch==='}')level--;
+    if(level===0&&characters.includes(ch)){
+      out.push(current);out.push(ch);current='';
+    }else current+=ch;
+  }
+  out.push(current);
+  return out;
+}
+function bookFormatSymbols(raw){
+  let t=String(raw).trim();if(!t)return '';
+  // 0.287 rather than .287; other values stay exactly as in the source.
+  t=t.replace(/(?<![\w.])\.(\d+)/g,'0.$1');
+  const indexedLabelRe=/([A-Za-zρμνθφω])([₀-₉ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓᶠᵍ]+)\((air|oil|water|gas|total|final|initial)\)/g;
+  t=t.replace(indexedLabelRe,(_,name,idx,label)=>`${name}_{${[...idx].map(c=>BOOK_SUBSCRIPT[c]||c).join('')},\\mathrm{${label}}}`);
+  // Named engineering indices: P(final) => P_{final}, not P(final).
+  const labels='final|initial|total|air|oil|water|gas|in|out|avg|mean|net|gage|abs|steam|mix|CO₂|N₂|O₂|CO2|N2|O2|He';
+  t=t.replace(new RegExp(`([A-Za-zρμνθΔΣ])\\((${labels})\\)`,'g'),(_,variable,name)=>{
+    const chemical=name.match(/^(CO|NO|SO|NH|CH|N|O|H)([₂₃0-9]+)$/);
+    const index=chemical?`\\mathrm{${chemical[1]}}_{${[...chemical[2]].map(c=>BOOK_SUBSCRIPT[c]||c).join('')}}`:`\\mathrm{${name}}`;
+    return `${variable}_{${index}}`;
+  });
+  // Chemical symbols are upright; the numeral is a subscript.
+  t=t.replace(/(?<![A-Za-z\\])(CO|SO|NO|NH|CH|H|O|N)([₀₁₂₃₄₅₆₇₈₉]+|[2-9])(?![A-Za-z0-9])/g,(match,chem,sub,offset,whole)=>{
+    const chemTex=`\\mathrm{${chem}}_{${[...sub].map(c=>BOOK_SUBSCRIPT[c]||c).join('')}}`;
+    return whole[offset-1]==='_'?`{${chemTex}}`:chemTex;
+  });
+  // Subscript glyphs / expressions in plain source text.
   const subchars='₀-₉ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓᶠᵍ';
-  const supchars='⁰ⁱ¹²³⁴⁵⁶⁷⁸⁹⁻⁺';
-  const atom=`(?:\\d+(?:,\\d{3})*(?:\\.\\d+)?(?:[${supchars}]+)?|[A-Za-zρμνπθΔΣ][A-Za-z0-9_${subchars}${supchars}]*|\\([^()]{1,40}\\))`;
-  // Parenthesized terms can be full numerators / denominators.
-  // Keep adjacent indexed variables together in textbook ratios (P₁V₁/T₁).
-  t=t.replace(/([PVT][₀-₉12]+)\s*([PVT][₀-₉12]+)\s*\/\s*([PVT][₀-₉12]+)/g,(_,a,b,c)=>`\\dfrac{${a}${b}}{${c}}`);
-  t=t.replace(/\(([^()]{1,75})\)\s*\/\s*\(([^()]{1,75})\)/g,(_,a,b)=>`\\dfrac{${a}}{${b}}`);
-  t=t.replace(new RegExp(`(?<![A-Za-z0-9.,])(${atom})\\s*\\/\\s*(${atom})(?![A-Za-z0-9.])`,'g'),(_,a,b)=>`\\dfrac{${a}}{${b}}`);
-  // Formula symbols and mathematical punctuation.
-  t=t.replace(/−/g,'-').replace(/×/g,'\\times ').replace(/·/g,'\\cdot ')
-    .replace(/≈/g,'\\approx ').replace(/≃/g,'\\simeq ').replace(/≤/g,'\\leq ').replace(/≥/g,'\\geq ')
-    .replace(/≠/g,'\\neq ').replace(/→/g,'\\rightarrow ').replace(/⇒/g,'\\Rightarrow ')
-    .replace(/∞/g,'\\infty ').replace(/∂/g,'\\partial ').replace(/∫/g,'\\int ')
-    .replace(/√\s*\(([^)]{1,60})\)/g,'\\sqrt{$1}');
-  // Chemical formulas: protect chemical symbols before generic variable formatting.
-  t=t.replace(/(?<![A-Za-z])(CO|SO|NO|NH|CH|H|O|N)([₀₁₂₃₄₅₆₇₈₉0-9]+)(O?)(?![A-Za-z0-9])/g,(_,a,b,c)=>`\\mathrm{${a}}_{${[...b].map(ch=>BOOK_SUBSCRIPT[ch]||ch).join('')}}${c?'\\mathrm{O}':''}`);
-  // Subscripts and superscripts from PDFs, slides and plain text.
-  const subRe=new RegExp(`([A-Za-zρμνθφω])([${subchars}]+)`,'g');
-  t=t.replace(subRe,(_,a,b)=>`${a}_{${[...b].map(c=>BOOK_SUBSCRIPT[c]||c).join('')}}`);
-  t=t.replace(/([A-Za-zρμνθφω])_([A-Za-z0-9]{1,3})(?![A-Za-z0-9])/g,'$1_{$2}');
+  t=t.replace(new RegExp(`([A-Za-zρμνθφω])([${subchars}]+)`,'g'),(_,a,b)=>`${a}_{${[...b].map(c=>BOOK_SUBSCRIPT[c]||c).join('')}}`);
+  t=t.replace(/([A-Za-zρμνθφω])_([A-Za-z0-9]{1,4})(?![A-Za-z0-9])/g,'$1_{$2}');
   t=t.replace(/([A-ZPVTQWhuvx])([12])(?=[A-Z]|$|\W)/g,'$1_{$2}');
   t=t.replace(/([A-Za-z0-9}\]])([⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+)/g,(_,a,b)=>`${a}^{${[...b].map(c=>BOOK_SUPERSCRIPT[c]||c).join('')}}`);
   t=t.replace(/([A-Za-z0-9}\]])\^(-?\d+)/g,'$1^{$2}');
   t=t.replace(/°\s*C/g,'^{\\circ}\\mathrm{C}').replace(/°/g,'^{\\circ}');
-  t=t.replace(/%/g,'\\%').replace(/#/g,'\\#');
-  t=t.replace(/[ρμναβγδθηλπστφωΔΣΩε]/g,x=>BOOK_MATH_GREEK[x]||x);
-  // Multi-letter units and labels stay upright, as in engineering textbooks.
-  t=t.replace(/\b(kPa|MPa|kJ|MJ|kg|mm|cm|Pa|mol|bar|kW|MW|Hz|rpm|N|J|K)\b/g,'\\mathrm{$1}');
-  t=t.replace(/\b(Re|Pr|Nu|SG|KE|PE|CV|COP)\b/g,'\\mathrm{$1}');
+  // Use textbook product dot for back-to-back numeric factors.
+  for(let k=0;k<3;k++)t=t.replace(/(\d|\))\s*\((\d+(?:\.\d+)?)\)/g,(_,lhs,v)=>`${lhs}\\cdot ${v}`);
+  t=t.replace(/×/g,'\\times ').replace(/·/g,'\\cdot ')
+    .replace(/−/g,'-').replace(/≈/g,'\\approx ').replace(/≃/g,'\\simeq ')
+    .replace(/≤/g,'\\leq ').replace(/≥/g,'\\geq ').replace(/≠/g,'\\neq ')
+    .replace(/→/g,'\\rightarrow ').replace(/⇒/g,'\\Rightarrow ')
+    .replace(/∞/g,'\\infty ').replace(/∂/g,'\\partial ').replace(/∫/g,'\\int ')
+    .replace(/√\s*\(([^)]{1,60})\)/g,'\\sqrt{$1}')
+    .replace(/[ρμναβγδθηλπστφωΔΣΩε]/g,x=>(BOOK_MATH_GREEK[x]||x)+' ');
+  // Symbols and engineering units are typeset upright when appropriate.
+  t=t.replace(/(?<![A-Za-z\\{])\b(kPa|MPa|kJ|MJ|kg|mm|cm|Pa|mol|kmol|bar|kW|MW|Hz|rpm|N|J|K)\b/g,'\\mathrm{$1}');
+  t=t.replace(/(?<![A-Za-z\\])\b(Re|Pr|Nu|SG|KE|PE|CV|COP)\b/g,'\\mathrm{$1}');
   t=t.replace(/\b(constant|const|turbulent|laminar|steady|zero)\b/gi,x=>`\\mathrm{${x}}`);
-  // A chemistry label may be the index of another variable: n_(O2), P_(CO2).
-  t=t.replace(/\\mathrm\{\\mathrm\{([^}]+)\}\}/g,'\\mathrm{$1}');
-  t=t.replace(/([A-Za-z])_\\mathrm\{([^}]+)\}_\{([0-9]+)\}/g,'$1_{\\mathrm{$2}_{$3}}');
-  t=t.replace(/\s+/g,' ');
-  return t;
+  // Adjacent variable names, e.g. RT(final), are products in equation form.
+  t=t.replace(/(?<![A-Za-z])([R])([TP])_\{/g,'$1\\, $2_{');
+  return t.replace(/\s+/g,' ');
 }
+function bookFormatPiece(raw){
+  const stripped=String(raw).trim();if(!stripped)return '';
+  const protectedUnits=bookProtectUnits(stripped);
+  let s=protectedUnits.input;
+  const slashParts=bookSplitOutside(s,'/');
+  if(slashParts.length===3){
+    const numer=bookStripGrouping(slashParts[0]);
+    const trailingUnit=slashParts[2].match(/(\s*¤\d+¤)\s*$/);
+    const denom=bookStripGrouping(trailingUnit?slashParts[2].slice(0,trailingUnit.index):slashParts[2]);
+    // Only promote an actual algebraic ratio to a stacked fraction.
+    // Literal engineering units remain compact upright text.
+    if(numer&&denom&&!/[;]|\b(?:and|with|where|to|in|from)\b/i.test(numer+denom) &&
+      !/[=≈<>]/.test(numer+denom)){
+      const n=bookFormatSymbols(numer),d=bookFormatSymbols(denom);
+      return bookRestoreUnits(`\\frac{${n}}{${d}}${trailingUnit?trailingUnit[1]:''}`,protectedUnits.saved);
+    }
+  }
+  return bookRestoreUnits(bookFormatSymbols(s),protectedUnits.saved);
+}
+function bookMathRelations(raw){
+  const str=String(raw).trim();
+  const chunks=bookSplitOutside(str,'=≈≃');
+  if(chunks.length===1)return bookFormatPiece(str);
+  return chunks.map((c,i)=>i%2===0?bookFormatPiece(c):(c==='='?'=':c==='≈'?'\\approx':'\\simeq')).join(' ');
+}
+function bookLatex(raw){return bookMathRelations(raw);}
 function bookSimpleSegments(text){
-  // Without an equals sign, still typeset chemical formulas and short ratios.
-  return String(text).replace(/(?<![A-Za-z])(?:CO|SO|NO|NH|CH|H|O|N)[₀-₉0-9]+(?:O)?(?![A-Za-z0-9])|(?<![A-Za-z0-9])(?:kg|kJ|kPa|Pa|W|J|N|m|cm|mm|L|s)\s*\/\s*(?:kg|kJ|kPa|Pa|W|J|N|m|cm|mm|L|s)(?:[²³¹]|\^\d+)?(?![A-Za-z0-9])|(?<![\w/.])\d+(?:\.\d+)?\s*\/\s*\d+(?:\.\d+)?(?![\w/.])|(?<![A-Za-z])(?:[PVTQWFEhmuvxyρμ]|Re)[₀-₉]+(?![A-Za-z])|(?<![A-Za-z])(?:m|s)[²³](?![A-Za-z])/g,m=>`\\(${bookLatex(m)}\\)`);
+  // Unit-only spans also get readable upright inline notation.
+  return String(text).replace(new RegExp(`${BOOK_UNIT_RE.source}|(?<![A-Za-z])(?:CO|SO|NO|NH|CH|H|O|N)[₀-₉0-9]+(?:O)?(?![A-Za-z0-9])|(?<![\\w/.])\\d+(?:\\.\\d+)?\\s*\\/\\s*\\d+(?:\\.\\d+)?(?![\\w/.])|(?<![A-Za-z])(?:[PVTQWFEhmuvxyρμ]|Re)[₀-₉]+(?![A-Za-z])`,'g'),m=>`\\(${bookLatex(m)}\\)`);
 }
 function bookRichText(raw){
   const s=String(raw);
   if(!/[=≈≃≤≥≠→⇒\/₀-₉⁰-⁹]|\b(?:CO₂|CO2|H₂O|H2O|N₂|N2|O₂|O2)\b/.test(s))return s;
-  // Do not alter math already authored as LaTeX in any source question.
+  // Existing LaTeX from the original exam data stays untouched.
   if(/\$[^$]+\$|\\\(|\\\[/.test(s))return s;
   let out='',cursor=0;
-  const start=/(^|[\s:;,(])([A-Za-zρμνθφωΔΣ][A-Za-z0-9₀-₉ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓᶠᵍ⁰-⁹_]{0,4}(?:\([^()]{1,20}\))?\s*(?:=|≈|≃|≤|≥|≠|→|⇒))/gm;
+  const start=/(^|[\s:;,(])([A-Za-zρμνθφωΔΣ][A-Za-z0-9₀-₉ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓᶠᵍ⁰-⁹_]{0,5}(?:\([^()]{1,24}\))?\s*(?:=|≈|≃|≤|≥|≠|→|⇒))/gm;
   let m;
   while((m=start.exec(s))){
     let from=m.index+m[1].length;
-    // Include a short ratio on the left, e.g. P₁ V₁ / T₁ = ...
-    const previous=s.slice(Math.max(cursor,from-45),from);
-    const ratioPrefix=previous.match(/((?:[A-Za-zρμθΔΣ][₀-₉]+|[A-Za-z])(?:\s*[A-Za-zρμθΔΣ][₀-₉]+)*\s*\/\s*)$/);
+    const before=s.slice(Math.max(cursor,from-55),from);
+    const opPrefix=s.slice(Math.max(cursor,from-24),from).match(/([A-Za-zρμνθΔΣ][₀-₉]*\s*[+−-]\s*)$/);
+    if(opPrefix)from-=opPrefix[1].length;
+    const ratioPrefix=before.match(/((?:[A-Za-zρμθΔΣ][₀-₉]+|[A-Za-z])(?:\s*[A-Za-zρμθΔΣ][₀-₉]+)*\s*\/\s*)$/);
     if(ratioPrefix)from-=ratioPrefix[1].length;
     if(from<cursor)continue;
     let to=m.index+m[1].length+m[2].length;
-    let limit=Math.min(s.length,from+180);
+    const limit=Math.min(s.length,from+260);
     for(;to<limit;to++){
       const c=s[to],prev=s[to-1]||'',next=s[to+1]||'';
       if(c==='\n'||c===';'||c==='?'||c==='!')break;
-      if(c==='.'&&!(prev>='0'&&prev<='9'&&next>='0'&&next<='9'))break;
+      if(c==='.'&&!((prev>='0'&&prev<='9'||'([=+-×· '.includes(prev))&&next>='0'&&next<='9'))break;
       if(c===','&&!(prev>='0'&&prev<='9'&&next>='0'&&next<='9'))break;
       if(/\s/.test(c)){
         const tail=s.slice(to);
         if(/^\s+(?:and|where|when|therefore|because|so|which|while|using|by|with|for|from|if|then|since|at|is|are|the|as|in|to|gives|yields|means|determine|find|calculate|take|assuming|neglect)\b/i.test(tail))break;
       }
     }
-    // Trim sentence punctuation and obvious trailing descriptive words.
-    let formula=s.slice(from,to).trim();
-    if(formula.length<3 || formula.length>170 || /(?:\b[A-Za-z]{11,}\b)/.test(formula))continue;
-    const tex=bookLatex(formula);
-    if(!tex)continue;
+    const formula=s.slice(from,to).trim();
+    if(formula.length<3||formula.length>245||/(?:\b[A-Za-z]{12,}\b)/.test(formula))continue;
+    const tex=bookLatex(formula);if(!tex)continue;
     out+=bookSimpleSegments(s.slice(cursor,from))+'\\('+tex+'\\)';
     cursor=from+formula.length;
     start.lastIndex=Math.max(start.lastIndex,cursor);
   }
   return out+bookSimpleSegments(s.slice(cursor));
 }
+function bookStudyDisplay(raw){
+  const source=String(raw).trim().replace(/[.]$/,'');
+  if(/\$[^$]+\$|\\\(|\\\[/.test(source))return null;
+  // Only equation-dominated lines qualify, not explanatory prose.
+  if(!/^[A-Za-zρμνθΔΣ][A-Za-z0-9₀-₉_]*(?:\([a-zA-Z]+\))?\s*(?:=|≈)/.test(source))return null;
+  const parts=bookSplitOutside(source,'=≈');
+  if(parts.length<5||source.length<55||/[;:]/.test(source))return null;
+  if(parts.some((part,i)=>i%2===0 && /\b(?:therefore|because|find|calculate|using|with|where)\b/i.test(part)))return null;
+  const lines=[];
+  for(let i=1;i<parts.length;i+=2){
+    const rel=parts[i]==='='?'=':'\\approx';
+    lines.push(`${i===1?bookFormatPiece(parts[0]):''}&${rel} ${bookFormatPiece(parts[i+1])}`);
+  }
+  return `\\[\\begin{aligned}${lines.join('\\\\[5pt]')}\\end{aligned}\\]`;
+}
 function bookApplyMath(scope){
   if(!scope?.querySelectorAll)return;
   scope.querySelectorAll(BOOK_MATH_TARGETS).forEach(el=>{
     if(el.dataset.bookMathDone==='1')return;
     el.dataset.bookMathDone='1';
+    if(el.matches('.study-steps p')){
+      const special=bookStudyDisplay(el.textContent);
+      if(special){el.textContent=special;el.classList.add('study-math-display');return;}
+    }
     const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
     const nodes=[];let node;
     while((node=walker.nextNode())){
