@@ -615,7 +615,8 @@ function bookFormatSymbols(raw){
   // Subscript glyphs / expressions in plain source text.
   const subchars='₀-₉ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓᶠᵍ';
   t=t.replace(new RegExp(`([A-Za-zρμνθφω])([${subchars}]+)`,'g'),(_,a,b)=>`${a}_{${[...b].map(c=>BOOK_SUBSCRIPT[c]||c).join('')}}`);
-  t=t.replace(/([A-Za-zρμνθφω])_([A-Za-z0-9]{1,4})(?![A-Za-z0-9])/g,'$1_{$2}');
+  t=t.replace(/([A-Za-zρμνθφω])_([A-Za-z][A-Za-z0-9]{0,24}|[0-9]{1,3})(?![A-Za-z0-9])/g,(_,letter,label)=>
+    `${letter}_{${/^\d+$/.test(label)?label:`\\mathrm{${label}}`}}`);
   t=t.replace(/([A-ZPVTQWhuvx])([12])(?=[A-Z]|$|\W)/g,'$1_{$2}');
   t=t.replace(/([A-Za-z0-9}\]])([⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+)/g,(_,a,b)=>`${a}^{${[...b].map(c=>BOOK_SUPERSCRIPT[c]||c).join('')}}`);
   t=t.replace(/([A-Za-z0-9}\]])\^(-?\d+)/g,'$1^{$2}');
@@ -635,6 +636,9 @@ function bookFormatSymbols(raw){
   t=t.replace(/\b(constant|const|turbulent|laminar|steady|zero)\b/gi,x=>`\\mathrm{${x}}`);
   // Adjacent variable names, e.g. RT(final), are products in equation form.
   t=t.replace(/(?<![A-Za-z])([R])([TP])_\{/g,'$1\\, $2_{');
+  // Numeric subfractions (e.g. 2/28.013) remain stacked inside a larger fraction.
+  t=t.replace(/(?<![A-Za-z0-9])([0-9]+(?:\.[0-9]+)?)\s*\/\s*([0-9]+(?:\.[0-9]+)?)(?![A-Za-z0-9])/g,
+    (_,a,b)=>`\\frac{${a}}{${b}}`);
   return t.replace(/\s+/g,' ');
 }
 function bookFormatPiece(raw){
@@ -667,9 +671,31 @@ function bookSimpleSegments(text){
   // Unit-only spans also get readable upright inline notation.
   return String(text).replace(new RegExp(`${BOOK_UNIT_RE.source}|(?<![A-Za-z])(?:CO|SO|NO|NH|CH|H|O|N)[₀-₉0-9]+(?:O)?(?![A-Za-z0-9])|(?<![\\w/.])\\d+(?:\\.\\d+)?\\s*\\/\\s*\\d+(?:\\.\\d+)?(?![\\w/.])|(?<![A-Za-z])(?:[PVTQWFEhmuvxyρμ]|Re)[₀-₉]+(?![A-Za-z])`,'g'),m=>`\\(${bookLatex(m)}\\)`);
 }
+function bookStandaloneSubscripts(text){
+  // Only transform visible plain text, never equations already delimited for MathJax.
+  const chunks=String(text).split(/(\\\([\s\S]*?\\\)|\$\$[\s\S]*?\$\$|\$[^$]*\$)/g);
+  return chunks.map((part,i)=>i%2?part:part.replace(
+    /(?<![A-Za-z\\])([PVTQWFEhmnuxyρμνθΔΣ])(?:_([A-Za-z][A-Za-z0-9]{0,23}(?:,[A-Za-z]{1,16})?)|\((final|initial|total|air|oil|water|gas|in|out|avg|mean|net|gage|abs|steam|mix|CO₂|N₂|O₂|CO2|N2|O2|He)\))/g,
+    (_,symbol,underscored,parenthesized)=>{
+      const label=underscored||parenthesized;
+      const chemical=label.match(/^(CO|N|O|H)([₂₃0-9]+)$/);
+      const texLabel=chemical?`\\mathrm{${chemical[1]}}_{${[...chemical[2]].map(c=>BOOK_SUBSCRIPT[c]||c).join('')}}`:`\\mathrm{${label}}`;
+      return `\\(${BOOK_MATH_GREEK[symbol]||symbol}_{${texLabel}}\\)`;
+    }
+  )).join('');
+}
 function bookRichText(raw){
   const s=String(raw);
-  if(!/[=≈≃≤≥≠→⇒\/₀-₉⁰-⁹]|\b(?:CO₂|CO2|H₂O|H2O|N₂|N2|O₂|O2)\b/.test(s))return s;
+  // A chained left-hand side (e.g. P(total)V(total)) needs one coherent inline equation.
+  const namedEquation=/([PVTQWEmnhuxy]\((?:total|final|initial|air|oil|water|gas|in|out|net|avg|mean|mix)\)[PVTQWEmnhuxy]\((?:total|final|initial|air|oil|water|gas|in|out|net|avg|mean|mix)\)\s*=\s*[^.;!?\n]{2,200})/;
+  const combined=s.match(namedEquation);
+  if(combined){
+    const start=combined.index;
+    const end=start+combined[0].length;
+    return bookStandaloneSubscripts(s.slice(0,start))+'\\('+bookLatex(combined[0])+'\\)'+bookStandaloneSubscripts(s.slice(end));
+  }
+
+  if(!/[=≈≃≤≥≠→⇒\/₀-₉⁰-⁹]|\b(?:CO₂|CO2|H₂O|H2O|N₂|N2|O₂|O2)\b/.test(s))return bookStandaloneSubscripts(s);
   // Existing LaTeX from the original exam data stays untouched.
   if(/\$[^$]+\$|\\\(|\\\[/.test(s))return s;
   let out='',cursor=0;
@@ -702,7 +728,7 @@ function bookRichText(raw){
     cursor=from+formula.length;
     start.lastIndex=Math.max(start.lastIndex,cursor);
   }
-  return out+bookSimpleSegments(s.slice(cursor));
+  return bookStandaloneSubscripts(out+bookSimpleSegments(s.slice(cursor)));
 }
 function bookStudyDisplay(raw){
   const source=String(raw).trim().replace(/[.]$/,'');
@@ -717,7 +743,7 @@ function bookStudyDisplay(raw){
     const rel=parts[i]==='='?'=':'\\approx';
     lines.push(`${i===1?bookFormatPiece(parts[0]):''}&${rel} ${bookFormatPiece(parts[i+1])}`);
   }
-  return `\\[\\begin{aligned}${lines.join('\\\\[5pt]')}\\end{aligned}\\]`;
+  return `$$\\begin{aligned}${lines.join('\\\\[5pt]')}\\end{aligned}$$`;
 }
 function bookApplyMath(scope){
   if(!scope?.querySelectorAll)return;
@@ -1119,7 +1145,7 @@ function renderCoursePortal(){
     </div>`:'';
     let body='';
     if(activeSec && activeSec.id==='sheets'){
-      body=`<div class="section-title course-exam-heading"><h3>Practice sheets · interactive solutions</h3><span>${SHEET_LIBRARY.length} questions</span></div><p class="library-help">Choose Thermodynamics or Fluid Mechanics, open any sheet, study only the diagrams that appear in the uploaded source sheets and reveal the worked solution when you are ready.</p><div id="sheetPracticeArea"></div>`;
+      body=`<div class="section-title course-exam-heading"><h3>Practice sheets · interactive solutions</h3><span>${SHEET_LIBRARY.length} questions</span></div><div id="sheetPracticeArea"></div>`;
     } else if(activeSec && activeSec.id==='lectures'){
       body=`<div class="section-title course-exam-heading"><h3>Solved lecture examples</h3><span>${LECTURE_LIBRARY.length} worked examples</span></div><p class="library-help">Every solved example from the Thermodynamics and Fluid Mechanics lecture archives, organized by lecture. Open a question, view its original lecture diagram when present, then reveal the solution when ready.</p><div id="lecturePracticeArea"></div>`;
     } else if(activeSec && activeSec.id==='boards'){
@@ -1307,7 +1333,7 @@ function renderStudyWorkspace(kind){
         <div class="study-reading-header"><div><span class="study-overline">${esc(family==='thermo'?'THERMODYNAMICS':'FLUID MECHANICS')} <b>·</b> ${esc(itemCode(current))}</span><h3>${esc(current.title)}</h3>${!isSheet?`<span class="study-kind">${esc(current.kind||'Worked example')}</span>`:''}</div><span class="study-mark ${statusClass(statuses[current.id])}">${statusText(statuses[current.id])}</span></div>
         <div class="study-section-label"><span class="study-section-number">01</span><span>${isSheet?'Problem':'Example'}</span></div>
         <div class="study-question-statement" id="studyStatement"></div>
-        ${allFigures[current.id]?`<figure class="study-figure"><div class="study-figure-art" style="flex-wrap:wrap;gap:16px;">${allFigures[current.id].map((src,i)=>`<img src="${src}" alt="Original figure ${i+1} from the supplied ${isSheet?'sheet':'lecture'}" loading="lazy" decoding="async" style="display:block;width:auto;height:auto;max-width:100%;max-height:465px;object-fit:contain;margin:0 auto;"></img>`).join('')}</div><figcaption>Original ${isSheet?'sheet':'lecture'} diagram (unchanged)</figcaption></figure>`:''}
+        ${allFigures[current.id]?`<figure class="study-figure"><div class="study-figure-art" style="flex-wrap:wrap;gap:16px;">${allFigures[current.id].map((src,i)=>`<img src="${src}" alt="Original figure ${i+1} from the supplied ${isSheet?'sheet':'lecture'}" loading="lazy" decoding="async" style="display:block;width:auto;height:auto;max-width:100%;max-height:465px;object-fit:contain;margin:0 auto;"></img>`).join('')}</div></figure>`:''}
         <div class="study-reading-actions">
           <button type="button" class="btn primary study-answer-toggle" aria-expanded="${studyAnswerOpen[kind]}">${studyAnswerOpen[kind]?'Hide solution ↑':'Show solution & steps ↓'}</button>
           <button type="button" class="btn outline study-copy" title="Copy question and complete worked solution">⧉ Copy Q &amp; A</button>
@@ -1321,7 +1347,7 @@ function renderStudyWorkspace(kind){
           <div class="study-answer-box ${isSheet?'sheet-original-answer':''}">
              <span>FINAL ANSWER</span>
              ${isSheet&&ORIGINAL_SHEET_FINAL_ANSWERS[current.id]?
-               `<small class="sheet-answer-origin">As shown in the original practice sheet</small>
+               `
                <div class="sheet-original-answer-lines">${ORIGINAL_SHEET_FINAL_ANSWERS[current.id].lines.map(tex=>`<div class="sheet-original-answer-equation">\\(${esc(tex)}\\)</div>`).join('')}</div>
                ${ORIGINAL_SHEET_FINAL_ANSWERS[current.id].note?`<p class="sheet-source-discrepancy"><strong>Source note:</strong> ${esc(ORIGINAL_SHEET_FINAL_ANSWERS[current.id].note)}</p>`:''}`
                :`<strong>${esc(current.answer||'')}</strong>`}
