@@ -1188,41 +1188,115 @@ function renderStudyWorkspace(kind){
   math();
 }
 
+// Ordered to follow the supplied Thermodynamics (2–6) and Fluid Mechanics (8–9) lectures.
+// The board content itself stays in boards_eng_nada.js, untouched.
+const NADA_LECTURE_ORDER={
+  NADA_IDEALGAS:{course:'thermo',lecture:2},
+  NADA_STEAM:{course:'thermo',lecture:3},
+  NADA_CLOSED:{course:'thermo',lecture:4},
+  NADA_CLOSED_EX:{course:'thermo',lecture:4},
+  NADA_STEAM_WORKED:{course:'thermo',lecture:4},
+  NADA_OPEN:{course:'thermo',lecture:5},
+  NADA_OPEN_EX:{course:'thermo',lecture:5},
+  NADA_RANKINE:{course:'thermo',lecture:6},
+  NADA_FLUID_SECTION1:{course:'fluid',lecture:8},
+  NADA_FLUID_SECTION2:{course:'fluid',lecture:9}
+};
+function getNadaLecture(b){return NADA_LECTURE_ORDER[b.id]||{course:'other',lecture:99};}
+function getNadaCourseName(b){const m=getNadaLecture(b);return m.course==='thermo'?'Thermodynamics':m.course==='fluid'?'Fluid Mechanics':'Other boards';}
+
 function renderNadaBoards(){
   const area=$('#nadaBoardsArea');if(!area)return;
-  const list=NADA_BOARD_LIBRARY;
+  // Unknown new boards remain available after known boards, never silently removed.
+  const list=NADA_BOARD_LIBRARY.map((b,i)=>({b,i})).sort((x,y)=>{
+    const a=getNadaLecture(x.b),b=getNadaLecture(y.b);
+    const rank={thermo:0,fluid:1,other:2};
+    return rank[a.course]-rank[b.course]||a.lecture-b.lecture||x.i-y.i;
+  }).map(x=>x.b);
   if(!list.length){area.innerHTML='<p>No boards loaded.</p>';return;}
   if(!window.activeNadaBoardId||!list.some(x=>x.id===window.activeNadaBoardId))window.activeNadaBoardId=list[0].id;
-  const n=list.findIndex(x=>x.id===window.activeNadaBoardId);
-  const q=list[n];
   if(typeof window.nadaBoardZoom!=='number')window.nadaBoardZoom=1;
+  // Open directly in a screen-filling viewer; the user can exit to normal course layout.
+  if(typeof window.nadaBoardFocus!=='boolean')window.nadaBoardFocus=true;
+  const n=list.findIndex(x=>x.id===window.activeNadaBoardId);
+  const q=list[n],meta=getNadaLecture(q),course=getNadaCourseName(q);
   const finished=list.filter(x=>boardStatus[x.id]==='finished').length;
-  area.innerHTML=`<div class="nada-board-shell">
-    <div class="nada-board-topline"><div><span class="nada-board-kicker">ENG. NADA · DIGITAL WHITEBOARDS</span><h3>${esc(q.title)}</h3><p>The handwritten layout has been redrawn digitally: formulas, diagrams, colored marker strokes and original arrangement on one whiteboard.</p></div><span class="nada-board-count">${n+1} / ${list.length} boards</span></div>
-    <nav class="nada-board-pickers" aria-label="Choose teaching board">${list.map((b,i)=>`<button type="button" data-board-id="${esc(b.id)}" class="nada-board-pick ${b.id===q.id?'active':''}" aria-current="${b.id===q.id?'page':'false'}"><small>${String(i+1).padStart(2,'0')}</small>${esc(b.title)}</button>`).join('')}</nav>
-    <div class="nada-board-tools" aria-label="Whiteboard controls"><div class="nada-control-group"><button type="button" data-nada-prev aria-label="Previous board" ${n===0?'disabled':''}>← Previous</button><button type="button" data-nada-next aria-label="Next board" ${n===list.length-1?'disabled':''}>Next →</button></div><div class="nada-control-group"><button type="button" data-nada-zoom="down" aria-label="Zoom out">−</button><span id="nadaZoomValue" aria-live="polite">${Math.round(window.nadaBoardZoom*100)}%</span><button type="button" data-nada-zoom="up" aria-label="Zoom in">+</button><button type="button" data-nada-zoom="fit">Fit</button></div><div class="nada-control-group"><button type="button" class="nada-write-btn" data-nada-write>▶ Replay writing</button><button type="button" data-nada-all>Show complete board</button></div></div>
-    <div class="nada-scroll-frame" id="nadaBoardScroll" tabindex="0" aria-label="Scrollable digital whiteboard with handwritten equations"><div class="nada-drawing" id="nadaDrawing" style="width:${window.nadaBoardZoom*100}%">${q.svg}</div></div>
-    <div class="nada-board-bottom"><span>Digitally handwritten from Eng. Nada's class whiteboard · SVG strokes and text, not a photo</span><div class="nada-progress"><span>${finished} of ${list.length} finished</span><button type="button" data-nada-review class="nada-mark ${boardStatus[q.id]==='review'?'selected':''}">${boardStatus[q.id]==='review'?'★ For review':'☆ Mark for review'}</button><button type="button" data-nada-done class="nada-mark ${boardStatus[q.id]==='finished'?'selected':''}">${boardStatus[q.id]==='finished'?'✓ Finished':'Mark finished'}</button></div></div>
-  </div>`;
-  attach('[data-board-id]',e=>{window.activeNadaBoardId=e.currentTarget.dataset.boardId;window.nadaBoardZoom=1;renderNadaBoards();});
-  $('[data-nada-prev]')?.addEventListener('click',()=>{if(n>0){window.activeNadaBoardId=list[n-1].id;window.nadaBoardZoom=1;renderNadaBoards();}});
-  $('[data-nada-next]')?.addEventListener('click',()=>{if(n<list.length-1){window.activeNadaBoardId=list[n+1].id;window.nadaBoardZoom=1;renderNadaBoards();}});
+  const label=`${course} · Lecture ${String(meta.lecture).padStart(2,'0')}`;
+  const groups=['thermo','fluid','other'].map(g=>({id:g,items:list.filter(x=>getNadaLecture(x).course===g)})).filter(g=>g.items.length);
+  const changeBoard=(id)=>{window.activeNadaBoardId=id;window.nadaBoardZoom=1;renderNadaBoards();};
+  area.innerHTML=`<section class="nada-board-shell ${window.nadaBoardFocus?'nada-is-fullscreen':''}" aria-label="Boards of Eng. Nada, lecture-sorted full-screen whiteboard viewer">
+    <div class="nada-board-topline"><div><span class="nada-board-kicker">BOARDS OF ENG. NADA · ${esc(label)}</span><h3>${esc(q.title)}</h3></div><span class="nada-board-count">${n+1} of ${list.length}</span></div>
+    <nav class="nada-board-pickers nada-lecture-nav" aria-label="Board lessons in lecture order">
+      <div class="nada-course-switcher" role="group" aria-label="Choose subject">
+        ${groups.filter(g=>g.id!=='other').map(g=>`<button type="button" class="nada-course-choice ${meta.course===g.id?'active':''}" data-nada-family="${g.id}">${g.id==='thermo'?'Thermodynamics':'Fluid Mechanics'}</button>`).join('')}
+      </div>
+      <label class="nada-board-select-label" for="nadaLectureSelect">Lecture / board
+        <select id="nadaLectureSelect" aria-label="Choose lecture and whiteboard">
+        ${groups.map(g=>`<optgroup label="${g.id==='thermo'?'Thermodynamics':g.id==='fluid'?'Fluid Mechanics':'Other boards'}">${g.items.map(b=>`<option value="${esc(b.id)}" ${b.id===q.id?'selected':''}>Lecture ${String(getNadaLecture(b).lecture).padStart(2,'0')} — ${esc(b.title)}</option>`).join('')}</optgroup>`).join('')}
+        </select>
+      </label>
+    </nav>
+    <div class="nada-board-tools" aria-label="Whiteboard controls">
+      <div class="nada-control-group nada-board-sequence"><button type="button" data-nada-prev aria-label="Previous board" ${n===0?'disabled':''}>← Previous</button><span class="nada-lesson-chip">${esc(label)}</span><button type="button" data-nada-next aria-label="Next board" ${n===list.length-1?'disabled':''}>Next →</button></div>
+      <div class="nada-control-group nada-board-magnify"><button type="button" data-nada-zoom="down" aria-label="Zoom out">−</button><span id="nadaZoomValue" aria-live="polite">${Math.round(window.nadaBoardZoom*100)}%</span><button type="button" data-nada-zoom="up" aria-label="Zoom in">+</button><button type="button" data-nada-zoom="fit">Fit</button></div>
+      <div class="nada-control-group nada-board-replay"><button type="button" class="nada-write-btn" data-nada-write>▶ Replay writing</button><button type="button" data-nada-all>Show complete board</button></div>
+      <button type="button" class="nada-screen-btn" data-nada-focus aria-label="${window.nadaBoardFocus?'Exit full-screen board viewer':'Open full-screen board viewer'}">${window.nadaBoardFocus?'✕ Exit full screen':'⛶ Full screen'}</button>
+    </div>
+    <div class="nada-scroll-frame" id="nadaBoardScroll" tabindex="0" aria-label="Entire digital whiteboard fitted to the screen. Use zoom to enlarge details."><div class="nada-drawing" id="nadaDrawing" style="--nada-zoom:${window.nadaBoardZoom};--nada-x:0px;--nada-y:0px">${q.svg}</div></div>
+    <div class="nada-board-bottom"><span>${esc(label)} · Source-based handwriting-style SVG · All content fits without scrolling</span><div class="nada-progress"><span>${finished} / ${list.length} finished</span><button type="button" data-nada-review class="nada-mark ${boardStatus[q.id]==='review'?'selected':''}">${boardStatus[q.id]==='review'?'★ For review':'☆ Mark for review'}</button><button type="button" data-nada-done class="nada-mark ${boardStatus[q.id]==='finished'?'selected':''}">${boardStatus[q.id]==='finished'?'✓ Finished':'Mark finished'}</button></div></div>
+  </section>`;
+  $('#nadaLectureSelect')?.addEventListener('change',e=>changeBoard(e.currentTarget.value));
+  attach('[data-nada-family]',e=>{const next=list.find(b=>getNadaLecture(b).course===e.currentTarget.dataset.nadaFamily);if(next)changeBoard(next.id);});
+  $('[data-nada-prev]')?.addEventListener('click',()=>{if(n>0)changeBoard(list[n-1].id);});
+  $('[data-nada-next]')?.addEventListener('click',()=>{if(n<list.length-1)changeBoard(list[n+1].id);});
+  const stage=$('#nadaDrawing');
+  const frame=$('#nadaBoardScroll');
+  let dx=0,dy=0;
+  const updateStage=()=>{
+    if(!stage)return;
+    stage.style.setProperty('--nada-zoom',window.nadaBoardZoom);
+    stage.style.setProperty('--nada-x',dx+'px');
+    stage.style.setProperty('--nada-y',dy+'px');
+    stage.classList.toggle('nada-can-pan',window.nadaBoardZoom>1);
+    const readout=$('#nadaZoomValue');if(readout)readout.textContent=Math.round(window.nadaBoardZoom*100)+'%';
+  };
   attach('[data-nada-zoom]',e=>{
     const d=e.currentTarget.dataset.nadaZoom;
     window.nadaBoardZoom=d==='fit'?1:d==='up'?Math.min(3,window.nadaBoardZoom+.25):Math.max(1,window.nadaBoardZoom-.25);
-    const stage=$('#nadaDrawing');if(stage)stage.style.width=(window.nadaBoardZoom*100)+'%';
-    const zoomValue=$('#nadaZoomValue');if(zoomValue)zoomValue.textContent=Math.round(window.nadaBoardZoom*100)+'%';
+    if(window.nadaBoardZoom===1){dx=0;dy=0;}
+    updateStage();
   });
+  // Drag to move a magnified board; wheel/page scrolling is never needed.
+  if(frame && stage){
+    let drag=null;
+    frame.addEventListener('pointerdown',e=>{if(window.nadaBoardZoom<=1||e.button!==0)return;drag={x:e.clientX,y:e.clientY,dx,dy};frame.setPointerCapture(e.pointerId);stage.classList.add('nada-panning');});
+    frame.addEventListener('pointermove',e=>{if(!drag)return;dx=drag.dx+e.clientX-drag.x;dy=drag.dy+e.clientY-drag.y;updateStage();});
+    const release=()=>{drag=null;stage.classList.remove('nada-panning');};
+    frame.addEventListener('pointerup',release);frame.addEventListener('pointercancel',release);frame.addEventListener('lostpointercapture',release);
+    updateStage();
+  }
+  $('[data-nada-focus]')?.addEventListener('click',()=>{window.nadaBoardFocus=!window.nadaBoardFocus;renderNadaBoards();});
   $('[data-nada-write]')?.addEventListener('click',()=>{
-    const stage=$('#nadaDrawing');if(!stage)return;
+    if(!stage)return;
     stage.classList.remove('nada-animate');
-    const strokes=stage.querySelectorAll('[data-step]');
-    strokes.forEach((el,i)=>el.style.setProperty('--nada-delay',Math.round(i*90)+'ms'));
+    stage.querySelectorAll('[data-step]').forEach((el,i)=>el.style.setProperty('--nada-delay',Math.round(i*90)+'ms'));
     void stage.offsetWidth;stage.classList.add('nada-animate');
   });
-  $('[data-nada-all]')?.addEventListener('click',()=>$('#nadaDrawing')?.classList.remove('nada-animate'));
+  $('[data-nada-all]')?.addEventListener('click',()=>stage?.classList.remove('nada-animate'));
   $('[data-nada-done]')?.addEventListener('click',()=>{if(boardStatus[q.id]==='finished')delete boardStatus[q.id];else boardStatus[q.id]='finished';saveBoardStatus();renderNadaBoards();});
   $('[data-nada-review]')?.addEventListener('click',()=>{if(boardStatus[q.id]==='review')delete boardStatus[q.id];else boardStatus[q.id]='review';saveBoardStatus();renderNadaBoards();});
+  if(!window.__nadaKeyboardInstalled){
+    window.__nadaKeyboardInstalled=true;
+    document.addEventListener('keydown',e=>{
+      if(!document.querySelector('.nada-board-shell.nada-is-fullscreen'))return;
+      if(e.key==='Escape'){window.nadaBoardFocus=false;renderNadaBoards();e.preventDefault();return;}
+      if(['SELECT','INPUT','TEXTAREA'].includes(document.activeElement?.tagName))return;
+      const l=NADA_BOARD_LIBRARY.map((b,i)=>({b,i})).sort((x,y)=>{const a=getNadaLecture(x.b),b=getNadaLecture(y.b),rank={thermo:0,fluid:1,other:2};return rank[a.course]-rank[b.course]||a.lecture-b.lecture||x.i-y.i;}).map(x=>x.b);
+      const i=l.findIndex(b=>b.id===window.activeNadaBoardId);
+      if(e.key==='ArrowRight'&&i<l.length-1){window.activeNadaBoardId=l[i+1].id;window.nadaBoardZoom=1;renderNadaBoards();e.preventDefault();}
+      if(e.key==='ArrowLeft'&&i>0){window.activeNadaBoardId=l[i-1].id;window.nadaBoardZoom=1;renderNadaBoards();e.preventDefault();}
+    });
+  }
 }
 
 

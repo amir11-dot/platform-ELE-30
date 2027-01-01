@@ -947,3 +947,161 @@ html[data-theme='dark'] .teach-board-tab.active{box-shadow:0 20px 40px rgba(2,6,
  .study-reading-footer{flex-wrap:wrap}
  .study-reading-tools{order:-1;width:100%;justify-content:flex-end}
 }
+
+/* Eng. Nada boards — lecture-ordered, no-scroll whiteboard presentation */
+.nada-board-shell{
+  display:grid;
+  grid-template-rows:auto auto auto minmax(0,1fr) auto;
+  gap:9px;
+  min-width:0;
+}
+.nada-board-topline{align-items:center;gap:12px}
+.nada-board-topline h3{margin:3px 0 0;font-size:clamp(17px,2vw,24px)}
+.nada-board-count{padding:0;white-space:nowrap}
+.nada-board-pickers.nada-lecture-nav{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  overflow:visible;
+  padding:0;
+  gap:8px 14px;
+}
+.nada-course-switcher{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.nada-course-choice{
+  border:1px solid var(--border,rgba(148,163,184,.27));
+  background:var(--surface,#fff);
+  color:inherit;
+  border-radius:9px;
+  padding:7px 12px;
+  cursor:pointer;
+  font-size:12px;
+  font-weight:750;
+}
+.nada-course-choice.active{border-color:#c88841;background:rgba(227,155,62,.12)}
+.nada-board-select-label{display:flex;align-items:center;gap:9px;min-width:0;color:var(--muted,#64748b);font-size:12px;font-weight:750}
+.nada-board-select-label select{
+  width:min(440px,52vw);
+  max-width:100%;
+  min-width:150px;
+  height:38px;
+  border:1px solid var(--border,rgba(148,163,184,.34));
+  border-radius:9px;
+  padding:0 10px;
+  background:var(--surface,#fff);
+  color:inherit;
+  font-family:inherit;
+  font-size:12px;
+}
+.nada-board-tools{padding:6px 8px;gap:6px;flex-wrap:wrap}
+.nada-control-group{gap:4px}
+.nada-control-group button{min-height:31px;padding:6px 9px;font-size:12px}
+.nada-lesson-chip{font-size:11px;font-weight:800;color:var(--muted,#64748b);white-space:nowrap}
+.nada-screen-btn{
+  border:1px solid #27736c;
+  background:#276e67;
+  color:#fff;
+  padding:7px 11px;
+  border-radius:9px;
+  cursor:pointer;
+  font-size:12px;
+  font-weight:800;
+  white-space:nowrap;
+}
+/* Fit the *entire* whiteboard in its space: no inner scrollbar or cut-off bottom. */
+.nada-scroll-frame{
+  width:100%;height:clamp(320px,calc(100dvh - 250px),950px);
+  min-height:0;
+  max-height:none!important;
+  overflow:hidden!important;
+  overscroll-behavior:contain;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:0;
+  border-width:6px;
+  touch-action:none;
+}
+.nada-drawing{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%!important;
+  height:100%;
+  min-width:0!important;
+  min-height:0;
+  flex:1 1 auto;
+  margin:0;
+  transform:translate(var(--nada-x,0px),var(--nada-y,0px)) scale(var(--nada-zoom,1));
+  transform-origin:center center;
+  transition:transform .18s ease;
+}
+.nada-drawing.nada-can-pan{cursor:grab}
+.nada-drawing.nada-panning{cursor:grabbing;transition:none}
+.nada-drawing svg,.nada-drawing svg.nada-board-svg{
+  display:block;
+  width:100%!important;
+  height:100%!important;
+  min-width:0;
+  min-height:0;
+  max-width:100%;
+  max-height:100%;
+  flex:1 1 auto;
+  object-fit:contain;
+  background:transparent;
+}
+/* Screen-filling viewing mode is the default when opening this section. */
+html:has(.nada-board-shell.nada-is-fullscreen),
+body:has(.nada-board-shell.nada-is-fullscreen){overflow:hidden!important}
+.nada-board-shell.nada-is-fullscreen{
+  position:fixed;
+  z-index:2147483000;
+  inset:0;
+  width:100vw;
+  height:100vh;
+  height:100dvh;
+  margin:0;
+  max-width:none;
+  min-width:0;
+  padding:12px 16px 9px;
+  box-sizing:border-box;
+  background:var(--bg,var(--background,#f6f8fb));
+  color:var(--text,#172334);
+  overflow:hidden;
+  grid-template-rows:auto auto auto minmax(0,1fr) auto;
+  gap:7px;
+}
+.nada-board-shell.nada-is-fullscreen .nada-scroll-frame{
+  width:100%;
+  height:100%;
+  min-height:0;
+  max-height:100%!important;
+  border-width:5px;
+  box-sizing:border-box;
+}
+.nada-board-shell.nada-is-fullscreen .nada-board-topline{padding:0 1px}
+.nada-board-shell.nada-is-fullscreen .nada-board-bottom{gap:5px;font-size:11px}
+.nada-board-shell.nada-is-fullscreen .nada-board-bottom .nada-progress{gap:5px}
+.nada-board-shell.nada-is-fullscreen .nada-mark{padding:5px 7px}
+@media(max-width:780px){
+ .nada-board-pickers.nada-lecture-nav{align-items:stretch}
+ .nada-board-select-label{width:100%;justify-content:space-between}
+ .nada-board-select-label select{width:min(100%,440px)}
+ .nada-board-tools{justify-content:space-between}
+ .nada-board-replay{display:none}
+ .nada-lesson-chip{display:none}
+ .nada-board-shell.nada-is-fullscreen{padding:7px;gap:5px}
+ .nada-board-shell.nada-is-fullscreen .nada-board-topline h3{font-size:15px}
+ .nada-board-shell.nada-is-fullscreen .nada-board-kicker{font-size:9px;letter-spacing:.06em}
+ .nada-board-shell.nada-is-fullscreen .nada-board-bottom>span{display:none}
+ .nada-board-shell.nada-is-fullscreen .nada-board-bottom .nada-progress{width:100%;justify-content:flex-end}
+ .nada-scroll-frame{height:clamp(260px,calc(100dvh - 275px),900px)}
+}
+@media(max-width:420px){
+ .nada-course-choice{padding:5px 8px;font-size:11px}
+ .nada-board-select-label{font-size:11px}
+ .nada-board-select-label select{height:33px;min-width:0}
+ .nada-board-shell.nada-is-fullscreen .nada-board-count{font-size:10px}
+ .nada-control-group button,.nada-screen-btn{font-size:11px;padding:5px 6px}
+ .nada-board-shell.nada-is-fullscreen .nada-progress>span{display:none}
+}
