@@ -1312,6 +1312,154 @@ const studyAnswerOpen={sheets:false,lectures:false};
 const STUDY_TEXT_SIZE_KEY='ele30s_study_text_size_v1';
 let studyTextBump=(()=>{try{const n=Number(localStorage.getItem(STUDY_TEXT_SIZE_KEY)||0);return Number.isFinite(n)?Math.max(0,Math.min(5,n)):0;}catch{return 0;}})();
 const ORIGINAL_SHEET_FINAL_ANSWERS = {"T1Q1":{"lines":["\\mathrm{KE}=2\\ \\mathrm{kJ}","\\mathrm{PE}=0.4905\\ \\mathrm{kJ}","E=252.4905\\ \\mathrm{kJ}"]},"T1Q2":{"lines":["\\mathrm{KE}=50\\ \\mathrm{kJ}","v=70.71\\ \\mathrm{m/s}"]},"T1Q3":{"lines":["\\mathrm{PE}=0.4905\\ \\mathrm{kJ}","E=20.4905\\ \\mathrm{kJ}"]},"T1Q4":{"lines":["\\mathrm{KE}=2\\ \\mathrm{kJ}","\\mathrm{PE}=0.4905\\ \\mathrm{kJ}","U=97.51\\ \\mathrm{kJ}"],"note":"The original sheet labels the last quantity “Y”; the question asks for internal energy U."},"T2Q1":{"lines":["m=61.74\\ \\mathrm{kg}","T_2=750\\ \\mathrm{K}"]},"T2Q2":{"lines":["m_1=9.29\\ \\mathrm{kg}","m_2=4.81\\ \\mathrm{kg}","\\Delta m=4.48\\ \\mathrm{kg}"]},"T2Q3":{"lines":["M=16\\ \\mathrm{kg/kmol}","T_2=384.8\\ \\mathrm{K}"]},"T2Q4":{"lines":["P_{\\mathrm{CO}}=299\\ \\mathrm{kPa}","P_{\\mathrm{O_2}}=43.59\\ \\mathrm{kPa}","P_{\\mathrm{N_2}}=163.9\\ \\mathrm{kPa}","P_{\\mathrm{total}}=506.49\\ \\mathrm{kPa}"]},"T2Q5":{"lines":["V_2=1.326\\ \\mathrm{m^3}","P=263.91\\ \\mathrm{kPa}"],"note":"The original sheet prints “Pa” for the final pressure. For the stated tank data, the unit should be kPa. The original numerical value is retained."},"T2Q6":{"lines":["M_m=16.6\\ \\mathrm{kg/kmol}","V_m=1.96\\ \\mathrm{m^3}","V_{\\mathrm{O_2}}=0.312\\ \\mathrm{m^3}","P_{\\mathrm{He}}=63.8\\ \\mathrm{kPa}"]},"T2Q7":{"lines":["x_{\\mathrm{N_2}}=0.583","x_{\\mathrm{O_2}}=0.205","x_{\\mathrm{CO_2}}=0.212","P_{\\mathrm{N_2}}=195\\ \\mathrm{kPa}","P_{\\mathrm{O_2}}=60\\ \\mathrm{kPa}","P_{\\mathrm{CO_2}}=45\\ \\mathrm{kPa}"]},"T2Q8":{"lines":["P_e=24.18\\ \\mathrm{kPa}"],"note":"The original sheet prints the unit “Pa”; the intended magnitude is in kPa for this problem."},"T2Q9":{"lines":["V=3.93\\ \\mathrm{m^3}"]},"T2Q10":{"lines":["V_{\\mathrm{N_2}}=0.322\\ \\mathrm{m^3}","V_{\\mathrm{O_2}}=2.07\\ \\mathrm{m^3}","P=204\\ \\mathrm{kPa}"]},"T3Q1":{"lines":["P=70.183\\ \\mathrm{kPa}","V=4.727\\ \\mathrm{m^3}"]},"T3Q2":{"lines":["V=5.81\\ \\mathrm{m^3}"]},"T3Q3":{"lines":["T_2=151.83^\\circ\\mathrm{C}","\\left|\\Delta V\\right|=0.1422\\ \\mathrm{m^3}"],"note":"The sheet gives the magnitude of the volume change. With ΔV = V₂ − V₁, the signed value in the worked solution is negative."},"T3Q4":{"lines":["P=0.3\\ \\mathrm{MPa}"]},"T3Q5":{"lines":["V=6.48\\times10^{-3}\\ \\mathrm{m^3}","T=370^\\circ\\mathrm{C}","P=21.044\\ \\mathrm{MPa}"],"note":"The printed sheet labels the pressure “kPa”; the numerical result corresponds to approximately 21 MPa. Volume here is the final volume."},"T3Q6":{"lines":["m=49.6\\ \\mathrm{kg}","T=120.21^\\circ\\mathrm{C}","\\Delta H=125923\\ \\mathrm{kJ}"]},"T4Q1":{"lines":["T_2=586\\ \\mathrm{K}","W=0","Q=210.4\\ \\mathrm{kJ}"]},"T4Q2":{"lines":["T_1=433\\ \\mathrm{K}","T_2=173.2\\ \\mathrm{K}","W=-540\\ \\mathrm{kJ}"]},"T4Q3":{"lines":["W=165.6\\ \\mathrm{kJ}"]},"T4Q4":{"lines":["m=7.568\\ \\mathrm{kg}","T_2=179.88^\\circ\\mathrm{C}","Q=-4500\\ \\mathrm{kJ}"]},"T4Q5":{"lines":["W=-149.98\\ \\mathrm{kJ}","Q=-37.112\\ \\mathrm{kJ}"],"note":"The worked solution uses slightly different numerical precision for Q than the printed sheet."},"T4Q6":{"lines":["Q_{\\mathrm{net}}=-567.927\\ \\mathrm{kJ}"]},"T4Q7":{"lines":["m=0.238\\ \\mathrm{kg}","P_2=100\\ \\mathrm{kPa}","W=Q=13.86\\ \\mathrm{kJ}"]},"T4Q8":{"lines":["m=0.177\\ \\mathrm{kg}","P_2=703.4\\ \\mathrm{kPa}","T_2=518.8\\ \\mathrm{K}","W=-28.04\\ \\mathrm{kJ}"]},"T5Q1":{"lines":["V_2\\approx605.87\\ \\mathrm{m/s}","\\dot V_2\\approx2.7178\\ \\mathrm{m^3/s}"],"note":"The source answer for volume flow is slightly different from the approximation in the worked-solution booklet."},"T5Q2":{"lines":["V_2=43.588\\ \\mathrm{m/s}"]},"T5Q3":{"lines":["\\Delta ke=-1.95\\ \\mathrm{kJ/kg}","\\Delta\\dot{E}_{ke}=-23.4\\ \\mathrm{kW}","\\dot W=12.0756\\ \\mathrm{MW}","A_1=0.01296\\ \\mathrm{m^2}"]},"T5Q4":{"lines":["\\dot m=0.6867\\ \\mathrm{kg/s}"]},"T5Q5":{"lines":["\\dot m=46.878\\ \\mathrm{kg/s}","\\dot W=17.543\\ \\mathrm{MW}"]},"T5Q6":{"lines":["T_2=285.07^\\circ\\mathrm{C}"]},"T5Q7":{"lines":["\\dot m_{\\mathrm{steam}}=0.10682\\ \\mathrm{kg/s}"]},"T5Q8":{"lines":["\\dot Q=29.26\\ \\mathrm{kW}","T_{\\mathrm{geothermal,out}}=117.37^\\circ\\mathrm{C}"]},"T6Q1":{"lines":["\\eta=36.92\\%"],"note":"The source sheet gives 36.92%. The worked booklet uses a different table/property approximation."},"T6Q2":{"lines":["x_4=0.79","\\eta=40.19\\%"]},"T6Q3":{"lines":["\\dot W_{\\mathrm{net}}=6.582\\ \\mathrm{MW}","\\dot Q_{\\mathrm{in}}=15.811\\ \\mathrm{MW}"]},"T6Q4":{"lines":["w_{\\mathrm{turbine,actual}}=1079.58\\ \\mathrm{kJ/kg}","\\eta=33.49\\%"]},"T6Q5":{"lines":["w_{\\mathrm{net}}=1040.3\\ \\mathrm{kJ/kg}","\\eta=32.8\\%"]},"F1Q1":{"lines":["\\mu=9.167\\times10^{-5}\\ \\mathrm{Pa\\cdot s}"]},"F1Q2":{"lines":["\\mu=1.1667\\ \\mathrm{Pa\\cdot s}"]},"F1Q3":{"lines":["\\mu=1.1574\\ \\mathrm{Pa\\cdot s}","\\nu=1.128\\times10^{-3}\\ \\mathrm{m^2/s}"],"note":"The original sheet prints ν = 1.128×10⁻³ m²/s. The worked calculation from the given viscosity and SG gives 1.2183×10⁻³ m²/s; the source key appears inconsistent."},"F1Q4":{"lines":["F=450\\ \\mathrm{N}"]},"F1Q5":{"lines":["F=10.374\\ \\mathrm{N}"]},"F1Q6":{"lines":["v=0.0159\\ \\mathrm{m/s}"]},"F2Q1":{"lines":["h_{\\mathrm{Hg}}=0.487\\ \\mathrm{m}","h_{\\mathrm{water}}=6.6\\ \\mathrm{m}"]},"F2Q2":{"lines":["P_{\\mathrm{abs}}=101332.8\\ \\mathrm{Pa}"]},"F2Q3":{"lines":["\\mathrm{SG}=1.62"],"note":"The original worksheet shows SG = 1.62. It is rounded from the computed 1.612."},"F2Q4":{"lines":["P_{\\mathrm{gage}}=98\\ \\mathrm{kPa}"]},"F2Q5":{"lines":["\\Delta P=28\\ \\mathrm{kPa}"]},"F2Q6":{"lines":["h=0.567\\ \\mathrm{m}"]},"F2Q7":{"lines":["P_A-P_B=14.88\\ \\mathrm{kPa}"]},"F3Q1":{"lines":["F_R=176.58\\ \\mathrm{kN}","y_p=3.25\\ \\mathrm{m}"]},"F3Q2":{"lines":["F_R=66\\ \\mathrm{kN}"]},"F3Q3":{"lines":["F_R=49.25\\ \\mathrm{kN}"]},"F3Q4":{"lines":["F_R=206.01\\ \\mathrm{kN}","d=1.714\\ \\mathrm{m}","F_B=117.72\\ \\mathrm{kN}"],"note":"The sheet’s d = 1.714 m is measured below the hinge, while yₚ in the worked solution is measured from the free surface."},"F3Q5":{"lines":["F_{\\mathrm{net}}=86.33\\ \\mathrm{kN}\\quad(\\text{to the right})"]},"F3Q6":{"lines":["F=442\\ \\mathrm{kN}"]},"F4Q1":{"lines":["F_R=588.6\\ \\mathrm{kN}","y_p=6.22\\ \\mathrm{m}"]},"F4Q2":{"lines":["(x,y)=(2,3)\\ \\mathrm{m}"]},"F4Q3":{"lines":["\\left|a\\right|=17.47\\ \\mathrm{m/s^2}"]},"F4Q4":{"lines":["\\left|a\\right|=20.62\\ \\mathrm{m/s^2}"]},"F4Q5":{"lines":["\\mathrm{Re}=5976.04","\\text{Turbulent flow}","V_{\\mathrm{cr}}=0.046\\ \\mathrm{m/s}"]},"F4Q6":{"lines":["D_h=0.307\\ \\mathrm{m}","\\mathrm{Re}=61538.46"]},"F5Q1":{"lines":["P_1=103.22\\ \\mathrm{kPa}"],"note":"The original sheet prints 103.22 kPa; the worked calculation using full-precision values gives about 103.32 kPa."},"F5Q2":{"lines":["V_1=2.98\\ \\mathrm{m/s}","V_2=7.639\\ \\mathrm{m/s}","H=0.2\\ \\mathrm{m}"]},"F5Q3":{"lines":["z=3.876\\ \\mathrm{m}"]},"F5Q4":{"lines":["P_{\\mathrm{air}}=49.49\\ \\mathrm{kPa}"],"note":"The original sheet prints 49.49 kPa; the worked calculation using rounded/no-loss assumptions gives approximately 49.54 kPa."}};
+// Source-sheet prompts that explicitly ask students to sketch a process or system.
+// These are answer sketches, not diagrams copied from the source question.
+const REQUIRED_SHEET_SKETCHES={
+  T3Q3: [
+    {title:'T–v: isobaric cooling and partial condensation', svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 330" width="520" height="330" role="img" aria-label="T-v diagram for isobaric cooling and partial condensation" style="width:100%;height:auto;display:block;">
+ <rect width="520" height="330" rx="14" fill="#fbfcff" />
+ <defs>
+  <marker id="skArrow1" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#0d7e89"/></marker>
+ </defs>
+ <path d="M70 35 V280 H483" fill="none" stroke="#334155" stroke-width="2.1" stroke-linecap="round"/>
+ <path d="M63 44 L70 35 L77 44 M475 273 L483 280 L475 287" fill="none" stroke="#334155" stroke-width="2"/>
+ <text x="55" y="28" font-size="16" font-style="italic" font-family="Georgia,serif" fill="#0f172a">T</text>
+ <text x="477" y="302" font-size="16" font-style="italic" font-family="Georgia,serif" fill="#0f172a">v</text>
+ <text x="213" y="313" font-size="13" font-family="Arial,sans-serif" fill="#475569">Specific volume</text>
+ <path d="M118 279 C139 202 168 98 228 75 C292 95 332 204 354 279" stroke="#64748b" stroke-width="2.7" fill="#e8f4f6" fill-opacity=".63"/>
+ <text x="191" y="135" font-size="14" text-anchor="middle" font-family="Arial,sans-serif" fill="#506479">Liquid + vapor</text>
+ <text x="215" y="153" font-size="13" text-anchor="middle" font-family="Arial,sans-serif" fill="#506479">(wet region)</text>
+
+ <line x1="70" y1="222" x2="452" y2="222" stroke="#a8b8c7" stroke-width="1.4" stroke-dasharray="5 6"/>
+ <text x="6" y="226" font-family="Arial,sans-serif" font-size="11" fill="#475569">151.8°C</text>
+ <path d="M440 106 Q401 168 320 222 L234 222" fill="none" stroke="#0d7e89" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M398 168 L383 182" fill="none" stroke="#0d7e89" stroke-width="3" marker-end="url(#skArrow1)"/>
+ <path d="M293 222 L275 222" stroke="#0d7e89" stroke-width="3" marker-end="url(#skArrow1)"/>
+ <circle cx="440" cy="106" r="5.5" fill="#c15342" stroke="white" stroke-width="2"/>
+ <circle cx="234" cy="222" r="5.5" fill="#c15342" stroke="white" stroke-width="2"/>
+ <circle cx="320" cy="222" r="4" fill="#aab4c1"/>
+ <text x="444" y="89" font-size="14" font-weight="700" font-family="Arial,sans-serif" fill="#b34237">1</text>
+ <text x="399" y="82" font-size="12" font-family="Arial,sans-serif" fill="#475569">200°C</text>
+ <text x="232" y="245" font-size="14" font-weight="700" font-family="Arial,sans-serif" fill="#b34237">2</text>
+ <text x="236" y="261" font-size="11" font-family="Arial,sans-serif" fill="#475569">x = 0.5</text>
+ <text x="339" y="245" font-size="12" font-family="Arial,sans-serif" fill="#475569">sat. vapor</text>
+ <text x="354" y="143" font-size="12" font-family="Arial,sans-serif" fill="#0d7e89">P = 0.5 MPa</text>
+
+</svg>`}
+  ],
+  T3Q6: [
+    {title:'T–v: constant-pressure heating and vaporization', svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 330" width="520" height="330" role="img" aria-label="T-v diagram for heating compressed liquid until saturated vapor" style="width:100%;height:auto;display:block;">
+ <rect width="520" height="330" rx="14" fill="#fbfcff" />
+ <defs>
+  <marker id="skArrow2" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#0d7e89"/></marker>
+ </defs>
+ <path d="M70 35 V280 H483" fill="none" stroke="#334155" stroke-width="2.1" stroke-linecap="round"/>
+ <path d="M63 44 L70 35 L77 44 M475 273 L483 280 L475 287" fill="none" stroke="#334155" stroke-width="2"/>
+ <text x="55" y="28" font-size="16" font-style="italic" font-family="Georgia,serif" fill="#0f172a">T</text>
+ <text x="477" y="302" font-size="16" font-style="italic" font-family="Georgia,serif" fill="#0f172a">v</text>
+ <text x="213" y="313" font-size="13" font-family="Arial,sans-serif" fill="#475569">Specific volume</text>
+ <path d="M118 279 C139 202 168 98 228 75 C292 95 332 204 354 279" stroke="#64748b" stroke-width="2.7" fill="#e8f4f6" fill-opacity=".63"/>
+ <text x="191" y="135" font-size="14" text-anchor="middle" font-family="Arial,sans-serif" fill="#506479">Liquid + vapor</text>
+ <text x="215" y="153" font-size="13" text-anchor="middle" font-family="Arial,sans-serif" fill="#506479">(wet region)</text>
+
+ <line x1="70" y1="215" x2="455" y2="215" stroke="#a8b8c7" stroke-width="1.4" stroke-dasharray="5 6"/>
+ <text x="5" y="219" font-family="Arial,sans-serif" font-size="12" fill="#475569">120.2°C</text>
+ <path d="M91 263 Q104 242 139 215 L324 215" fill="none" stroke="#0d7e89" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+ <path d="M200 215 L231 215" stroke="#0d7e89" stroke-width="3" marker-end="url(#skArrow2)"/>
+ <circle cx="91" cy="263" r="5.5" fill="#c15342" stroke="white" stroke-width="2"/>
+ <circle cx="324" cy="215" r="5.5" fill="#c15342" stroke="white" stroke-width="2"/>
+ <text x="78" y="250" font-size="14" font-weight="700" font-family="Arial,sans-serif" fill="#b34237">1</text>
+ <text x="74" y="298" font-size="12" font-family="Arial,sans-serif" fill="#475569">40°C liquid</text>
+ <text x="330" y="205" font-size="14" font-weight="700" font-family="Arial,sans-serif" fill="#b34237">2</text>
+ <text x="342" y="225" font-size="12" font-family="Arial,sans-serif" fill="#475569">x = 1</text>
+ <text x="342" y="242" font-size="12" font-family="Arial,sans-serif" fill="#475569">sat. vapor</text>
+ <text x="362" y="115" font-size="13" font-family="Arial,sans-serif" fill="#0d7e89">P = 200 kPa</text>
+
+</svg>`}
+  ],
+  T4Q4: [
+    {title:'T–v: superheated steam to saturated vapor', svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 330" width="520" height="330" role="img" aria-label="T-v diagram for superheated steam cooling to saturated vapor" style="width:100%;height:auto;display:block;">
+ <rect width="520" height="330" rx="14" fill="#fbfcff" />
+ <defs>
+  <marker id="skArrow3" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#0d7e89"/></marker>
+ </defs>
+ <path d="M70 35 V280 H483" fill="none" stroke="#334155" stroke-width="2.1" stroke-linecap="round"/>
+ <path d="M63 44 L70 35 L77 44 M475 273 L483 280 L475 287" fill="none" stroke="#334155" stroke-width="2"/>
+ <text x="55" y="28" font-size="16" font-style="italic" font-family="Georgia,serif" fill="#0f172a">T</text>
+ <text x="477" y="302" font-size="16" font-style="italic" font-family="Georgia,serif" fill="#0f172a">v</text>
+ <text x="213" y="313" font-size="13" font-family="Arial,sans-serif" fill="#475569">Specific volume</text>
+ <path d="M118 279 C139 202 168 98 228 75 C292 95 332 204 354 279" stroke="#64748b" stroke-width="2.7" fill="#e8f4f6" fill-opacity=".63"/>
+ <text x="191" y="135" font-size="14" text-anchor="middle" font-family="Arial,sans-serif" fill="#506479">Liquid + vapor</text>
+ <text x="215" y="153" font-size="13" text-anchor="middle" font-family="Arial,sans-serif" fill="#506479">(wet region)</text>
+
+ <line x1="70" y1="223" x2="456" y2="223" stroke="#a8b8c7" stroke-width="1.4" stroke-dasharray="5 6"/>
+ <text x="5" y="227" font-family="Arial,sans-serif" font-size="12" fill="#475569">179.9°C</text>
+ <path d="M449 54 Q430 113 381 179 Q356 206 320 223" fill="none" stroke="#0d7e89" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M392 162 L375 183" stroke="#0d7e89" stroke-width="3" marker-end="url(#skArrow3)"/>
+ <circle cx="449" cy="54" r="5.5" fill="#c15342" stroke="white" stroke-width="2"/>
+ <circle cx="320" cy="223" r="5.5" fill="#c15342" stroke="white" stroke-width="2"/>
+ <text x="459" y="50" font-size="14" font-weight="700" font-family="Arial,sans-serif" fill="#b34237">1</text>
+ <text x="375" y="42" font-size="12" font-family="Arial,sans-serif" fill="#475569">450°C</text>
+ <text x="301" y="245" font-size="14" font-weight="700" font-family="Arial,sans-serif" fill="#b34237">2</text>
+ <text x="335" y="261" font-size="12" font-family="Arial,sans-serif" fill="#475569">sat. vapor</text>
+ <text x="360" y="112" font-size="13" font-family="Arial,sans-serif" fill="#0d7e89">P = 1 MPa</text>
+
+</svg>`}
+  ],
+  T4Q6: [
+    {title:'P–V: isothermal expansion followed by fixed-volume cooling', svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 330" width="520" height="330" role="img" aria-label="P-V diagram with isothermal expansion followed by constant-volume cooling" style="display:block;width:100%;height:auto;">
+ <rect width="520" height="330" rx="14" fill="#fbfcff"/>
+ <defs><marker id="skArrow4" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#0d7e89"/></marker></defs>
+ <path d="M74 38 V281 H483" fill="none" stroke="#334155" stroke-width="2.2" stroke-linecap="round"/>
+ <path d="M67 47 L74 38 L81 47 M475 274 L483 281 L475 288" stroke="#334155" fill="none" stroke-width="2.1"/>
+ <text x="58" y="28" font-size="16" font-style="italic" font-family="Georgia,serif" fill="#0f172a">P</text>
+ <text x="480" y="303" font-size="16" font-style="italic" font-family="Georgia,serif" fill="#0f172a">V</text>
+ <text x="220" y="318" font-size="13" font-family="Arial,sans-serif" fill="#475569">Volume (m³)</text>
+ <line x1="74" y1="93" x2="165" y2="93" stroke="#94a3b8" stroke-dasharray="5 5"/>
+ <line x1="74" y1="186" x2="368" y2="186" stroke="#94a3b8" stroke-dasharray="5 5"/>
+ <line x1="74" y1="259" x2="368" y2="259" stroke="#94a3b8" stroke-dasharray="5 5"/>
+ <line x1="165" y1="93" x2="165" y2="281" stroke="#cbd5e1" stroke-dasharray="4 5"/>
+ <line x1="368" y1="186" x2="368" y2="281" stroke="#cbd5e1" stroke-dasharray="4 5"/>
+ <text x="12" y="96" font-size="12" font-family="Arial,sans-serif" fill="#475569">600 kPa</text>
+ <text x="12" y="190" font-size="12" font-family="Arial,sans-serif" fill="#475569">300 kPa</text>
+ <text x="17" y="263" font-size="12" font-family="Arial,sans-serif" fill="#475569">75 kPa</text>
+ <text x="147" y="299" font-size="12" font-family="Arial,sans-serif" fill="#475569">0.8</text>
+ <text x="352" y="299" font-size="12" font-family="Arial,sans-serif" fill="#475569">1.6</text>
+ <path d="M165 93 C217 127 284 164 368 186" fill="none" stroke="#0d7e89" stroke-width="4" stroke-linecap="round"/>
+ <path d="M253 148 L273 159" fill="none" stroke="#0d7e89" stroke-width="3" marker-end="url(#skArrow4)"/>
+ <path d="M368 186 V259" fill="none" stroke="#0d7e89" stroke-width="4"/>
+ <path d="M368 221 V237" fill="none" stroke="#0d7e89" stroke-width="3" marker-end="url(#skArrow4)"/>
+ <circle cx="165" cy="93" r="6" fill="#c15342" stroke="white" stroke-width="2"/>
+ <circle cx="368" cy="186" r="6" fill="#c15342" stroke="white" stroke-width="2"/>
+ <circle cx="368" cy="259" r="6" fill="#c15342" stroke="white" stroke-width="2"/>
+ <text x="143" y="81" font-size="15" font-family="Arial,sans-serif" font-weight="700" fill="#b34237">1</text>
+ <text x="378" y="180" font-size="15" font-family="Arial,sans-serif" font-weight="700" fill="#b34237">2</text>
+ <text x="378" y="260" font-size="15" font-family="Arial,sans-serif" font-weight="700" fill="#b34237">3</text>
+ <text x="191" y="99" font-size="12" font-family="Arial,sans-serif" fill="#0d7e89">1→2: isothermal</text>
+ <text x="383" y="221" font-size="12" font-family="Arial,sans-serif" fill="#0d7e89">2→3:</text>
+ <text x="383" y="237" font-size="12" font-family="Arial,sans-serif" fill="#0d7e89">V constant</text>
+ </svg>`},
+    {title:'System: heat and work across the boundary', svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 330" width="520" height="330" role="img" aria-label="Piston-cylinder sketch showing heat and work crossing the boundary in stages 1 to 2 and 2 to 3" style="display:block;width:100%;height:auto;">
+ <rect width="520" height="330" rx="14" fill="#fbfcff"/>
+ <defs><marker id="skHeat5" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#b45339"/></marker><marker id="skWork5" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#0d7e89"/></marker></defs>
+ <text x="21" y="30" font-size="17" font-weight="700" font-family="Arial,sans-serif" fill="#0f172a">Air in a piston-cylinder</text>
+ <path d="M192 106 V227 H330 V106" fill="#e6f0f4" stroke="#334155" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M192 146 H330" fill="none" stroke="#64748b" stroke-width="12" stroke-linecap="round"/>
+ <path d="M261 141 V67" fill="none" stroke="#334155" stroke-width="8" stroke-linecap="round"/>
+ <path d="M220 190 Q261 177 305 190" fill="none" stroke="#8eabb5" stroke-width="2" stroke-dasharray="5 5"/>
+ <text x="233" y="208" font-size="16" font-family="Arial,sans-serif" fill="#334155">AIR</text>
+ <path d="M66 180 H184" fill="none" stroke="#b45339" stroke-width="3" marker-end="url(#skHeat5)"/>
+ <text x="58" y="166" font-size="13" font-family="Arial,sans-serif" fill="#b45339">Q in (1→2)</text>
+ <path d="M337 181 H454" fill="none" stroke="#0d7e89" stroke-width="3" marker-end="url(#skWork5)"/>
+ <text x="347" y="169" font-size="13" font-family="Arial,sans-serif" fill="#0d7e89">W out (1→2)</text>
+ <text x="31" y="268" font-size="13" font-family="Arial,sans-serif" fill="#475569">2→3: piston fixed,</text>
+ <text x="31" y="286" font-size="13" font-family="Arial,sans-serif" fill="#475569">no boundary work</text>
+ <path d="M189 245 H70" fill="none" stroke="#b45339" stroke-width="3" marker-end="url(#skHeat5)"/>
+ <text x="208" y="259" font-size="14" font-family="Arial,sans-serif" fill="#b45339">Heat out during cooling</text>
+ </svg>`}
+  ]
+};
+
 function renderSheetLibrary(){renderStudyWorkspace('sheets');}
 function renderLectureLibrary(){renderStudyWorkspace('lectures');}
 function renderStudyWorkspace(kind){
@@ -1376,6 +1524,7 @@ function renderStudyWorkspace(kind){
       ${current?`<article class="study-reading" id="studyReading" aria-label="Selected ${isSheet?'question':'example'}">
         <div class="study-reading-header"><div><span class="study-overline">${esc(family==='thermo'?'THERMODYNAMICS':'FLUID MECHANICS')} <b>·</b> ${esc(itemCode(current))}</span><h3>${esc(current.title)}</h3>${!isSheet?`<span class="study-kind">${esc(current.kind||'Worked example')}</span>`:''}</div><span class="study-mark ${statusClass(statuses[current.id])}">${statusText(statuses[current.id])}</span></div>
         <div class="study-section-label"><span class="study-section-number">01</span><span>${isSheet?'Problem':'Example'}</span></div>
+        ${isSheet&&REQUIRED_SHEET_SKETCHES[current.id]?`<div class="study-sketch-required" style="margin:0 0 12px;display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:9px;border:1px solid #a7c5cb;color:var(--text-primary,#1f4d58);font-size:.82rem;font-weight:650;">✎ Sketch required in this question</div>`:''}
         <div class="study-question-statement" id="studyStatement"></div>
         ${allFigures[current.id]?`<figure class="study-figure"><div class="study-figure-art" style="flex-wrap:wrap;gap:16px;">${allFigures[current.id].map((src,i)=>`<img src="${src}" alt="Original figure ${i+1} from the supplied ${isSheet?'sheet':'lecture'}" loading="lazy" decoding="async" style="display:block;width:auto;height:auto;max-width:100%;max-height:465px;object-fit:contain;margin:0 auto;"></img>`).join('')}</div></figure>`:''}
         <div class="study-reading-actions">
@@ -1388,6 +1537,13 @@ function renderStudyWorkspace(kind){
           <div class="study-section-label"><span class="study-section-number">02</span><span>Worked solution</span></div>
           <div class="study-solution-intro">Follow each step in order</div>
           <ol class="study-steps">${(current.steps||[]).map((step,i)=>`<li><span class="study-step-index">${String(i+1).padStart(2,'0')}</span><p>${esc(String(step).replace(/^\d+[.\s]+/,''))}</p></li>`).join('')}</ol>
+          ${isSheet&&REQUIRED_SHEET_SKETCHES[current.id]?`<section class="study-required-sketches" aria-label="Required sketches for this solution" style="display:grid;gap:16px;margin:20px 0 26px;">
+            <h4 style="font-size:1rem;font-weight:750;margin:0;color:var(--text-primary,#1f3345);">Required sketch${REQUIRED_SHEET_SKETCHES[current.id].length>1?'es':''}</h4>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px;">
+              ${REQUIRED_SHEET_SKETCHES[current.id].map(sketch=>`<figure style="margin:0;border:1px solid #d6e3e8;border-radius:14px;background:#fbfcff;padding:14px 14px 9px;min-width:0;overflow:hidden;"><figcaption style="font-family:system-ui,sans-serif;font-size:.91rem;font-weight:650;color:#334155;margin:2px 4px 10px;">${esc(sketch.title)}</figcaption>${sketch.svg}</figure>`).join('')}
+            </div>
+            <p style="margin:0;color:var(--muted,#64748b);font-size:.8rem;line-height:1.5;">Schematic solution sketches based on the processes specified in the original questions; axes are not to scale.</p>
+          </section>`:''}
           <div class="study-answer-box ${isSheet?'sheet-original-answer':''}">
              <span>FINAL ANSWER</span>
              ${isSheet&&ORIGINAL_SHEET_FINAL_ANSWERS[current.id]?
