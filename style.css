@@ -1105,3 +1105,15 @@ body:has(.nada-board-shell.nada-is-fullscreen){overflow:hidden!important}
  .nada-control-group button,.nada-screen-btn{font-size:11px;padding:5px 6px}
  .nada-board-shell.nada-is-fullscreen .nada-progress>span{display:none}
 }
+
+
+/* Engineering textbook math in sheets, lecture examples, exams, banks and reviews. */
+.study-question-statement,.study-steps p,.study-answer-box strong,.study-note,
+.question-text,.option,.bank-q-text,.bank-choice,.bank-answer,.review-q,.review-choice,
+.review-explanation{line-height:1.86;}
+.study-steps p{line-height:2.08;}
+.study-answer-box strong{font-weight:650;line-height:2.1;}
+.study-reading .mjx-container,.question-card .mjx-container,
+.bank-q-card .mjx-container,.review .mjx-container{max-width:100%;vertical-align:middle;}
+.study-steps p,.study-answer-box strong,.review-explanation span,.bank-answer{overflow-wrap:anywhere;}
+@media(max-width:650px){.study-steps p{line-height:2.15}.study-answer-box strong{line-height:2.2}}

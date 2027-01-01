@@ -528,8 +528,123 @@ function restoreRoute(state) {
 }
 
 function esc(s) { return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'); }
-function setMath(el, str) { el.textContent = str; }
-function math() { if (window.MathJax?.typesetPromise) MathJax.typesetPromise([root]).catch(console.warn); }
+/* Textbook mathematics for questions, solutions, examples and exam reviews.
+   Source strings and grading data remain untouched. Only the visible text is typeset.
+   Existing TeX delimited by $...$ or \\(...\\) is preserved verbatim. */
+const BOOK_MATH_TARGETS = [
+  '#studyStatement', '.study-steps p', '.study-answer-box strong', '.study-note',
+  '.question-text', '.question-card .option span:not(.letter)',
+  '.bank-q-text', '.bank-choice span', '.bank-answer',
+  '.review-q', '.review-choice span:not(.status)', '.review-explanation span',
+  '.question-nearest-note'
+].join(',');
+const BOOK_MATH_GREEK={
+ 'ρ':'\\rho','μ':'\\mu','ν':'\\nu','α':'\\alpha','β':'\\beta',
+ 'γ':'\\gamma','δ':'\\delta','θ':'\\theta','η':'\\eta','λ':'\\lambda',
+ 'π':'\\pi','σ':'\\sigma','τ':'\\tau','φ':'\\phi','ω':'\\omega',
+ 'Δ':'\\Delta','Σ':'\\Sigma','Ω':'\\Omega','ε':'\\varepsilon'
+};
+const BOOK_SUBSCRIPT={'₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9','ₐ':'a','ₑ':'e','ₕ':'h','ᵢ':'i','ⱼ':'j','ₖ':'k','ₗ':'l','ₘ':'m','ₙ':'n','ₒ':'o','ₚ':'p','ᵣ':'r','ₛ':'s','ₜ':'t','ᵤ':'u','ᵥ':'v','ₓ':'x','ᶠ':'f','ᵍ':'g'};
+const BOOK_SUPERSCRIPT={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-','⁺':'+'};
+function bookLatex(raw){
+  let t=String(raw).trim();
+  if(!t)return '';
+  // Fraction conversion occurs before subscript conversion so tokens remain unambiguous.
+  const subchars='₀-₉ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓᶠᵍ';
+  const supchars='⁰ⁱ¹²³⁴⁵⁶⁷⁸⁹⁻⁺';
+  const atom=`(?:\\d+(?:,\\d{3})*(?:\\.\\d+)?(?:[${supchars}]+)?|[A-Za-zρμνπθΔΣ][A-Za-z0-9_${subchars}${supchars}]*|\\([^()]{1,40}\\))`;
+  // Parenthesized terms can be full numerators / denominators.
+  // Keep adjacent indexed variables together in textbook ratios (P₁V₁/T₁).
+  t=t.replace(/([PVT][₀-₉12]+)\s*([PVT][₀-₉12]+)\s*\/\s*([PVT][₀-₉12]+)/g,(_,a,b,c)=>`\\dfrac{${a}${b}}{${c}}`);
+  t=t.replace(/\(([^()]{1,75})\)\s*\/\s*\(([^()]{1,75})\)/g,(_,a,b)=>`\\dfrac{${a}}{${b}}`);
+  t=t.replace(new RegExp(`(?<![A-Za-z0-9.,])(${atom})\\s*\\/\\s*(${atom})(?![A-Za-z0-9.])`,'g'),(_,a,b)=>`\\dfrac{${a}}{${b}}`);
+  // Formula symbols and mathematical punctuation.
+  t=t.replace(/−/g,'-').replace(/×/g,'\\times ').replace(/·/g,'\\cdot ')
+    .replace(/≈/g,'\\approx ').replace(/≃/g,'\\simeq ').replace(/≤/g,'\\leq ').replace(/≥/g,'\\geq ')
+    .replace(/≠/g,'\\neq ').replace(/→/g,'\\rightarrow ').replace(/⇒/g,'\\Rightarrow ')
+    .replace(/∞/g,'\\infty ').replace(/∂/g,'\\partial ').replace(/∫/g,'\\int ')
+    .replace(/√\s*\(([^)]{1,60})\)/g,'\\sqrt{$1}');
+  // Chemical formulas: protect chemical symbols before generic variable formatting.
+  t=t.replace(/(?<![A-Za-z])(CO|SO|NO|NH|CH|H|O|N)([₀₁₂₃₄₅₆₇₈₉0-9]+)(O?)(?![A-Za-z0-9])/g,(_,a,b,c)=>`\\mathrm{${a}}_{${[...b].map(ch=>BOOK_SUBSCRIPT[ch]||ch).join('')}}${c?'\\mathrm{O}':''}`);
+  // Subscripts and superscripts from PDFs, slides and plain text.
+  const subRe=new RegExp(`([A-Za-zρμνθφω])([${subchars}]+)`,'g');
+  t=t.replace(subRe,(_,a,b)=>`${a}_{${[...b].map(c=>BOOK_SUBSCRIPT[c]||c).join('')}}`);
+  t=t.replace(/([A-Za-zρμνθφω])_([A-Za-z0-9]{1,3})(?![A-Za-z0-9])/g,'$1_{$2}');
+  t=t.replace(/([A-ZPVTQWhuvx])([12])(?=[A-Z]|$|\W)/g,'$1_{$2}');
+  t=t.replace(/([A-Za-z0-9}\]])([⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+)/g,(_,a,b)=>`${a}^{${[...b].map(c=>BOOK_SUPERSCRIPT[c]||c).join('')}}`);
+  t=t.replace(/([A-Za-z0-9}\]])\^(-?\d+)/g,'$1^{$2}');
+  t=t.replace(/°\s*C/g,'^{\\circ}\\mathrm{C}').replace(/°/g,'^{\\circ}');
+  t=t.replace(/%/g,'\\%').replace(/#/g,'\\#');
+  t=t.replace(/[ρμναβγδθηλπστφωΔΣΩε]/g,x=>BOOK_MATH_GREEK[x]||x);
+  // Multi-letter units and labels stay upright, as in engineering textbooks.
+  t=t.replace(/\b(kPa|MPa|kJ|MJ|kg|mm|cm|Pa|mol|bar|kW|MW|Hz|rpm|N|J|K)\b/g,'\\mathrm{$1}');
+  t=t.replace(/\b(Re|Pr|Nu|SG|KE|PE|CV|COP)\b/g,'\\mathrm{$1}');
+  t=t.replace(/\b(constant|const|turbulent|laminar|steady|zero)\b/gi,x=>`\\mathrm{${x}}`);
+  // A chemistry label may be the index of another variable: n_(O2), P_(CO2).
+  t=t.replace(/\\mathrm\{\\mathrm\{([^}]+)\}\}/g,'\\mathrm{$1}');
+  t=t.replace(/([A-Za-z])_\\mathrm\{([^}]+)\}_\{([0-9]+)\}/g,'$1_{\\mathrm{$2}_{$3}}');
+  t=t.replace(/\s+/g,' ');
+  return t;
+}
+function bookSimpleSegments(text){
+  // Without an equals sign, still typeset chemical formulas and short ratios.
+  return String(text).replace(/(?<![A-Za-z])(?:CO|SO|NO|NH|CH|H|O|N)[₀-₉0-9]+(?:O)?(?![A-Za-z0-9])|(?<![A-Za-z0-9])(?:kg|kJ|kPa|Pa|W|J|N|m|cm|mm|L|s)\s*\/\s*(?:kg|kJ|kPa|Pa|W|J|N|m|cm|mm|L|s)(?:[²³¹]|\^\d+)?(?![A-Za-z0-9])|(?<![\w/.])\d+(?:\.\d+)?\s*\/\s*\d+(?:\.\d+)?(?![\w/.])|(?<![A-Za-z])(?:[PVTQWFEhmuvxyρμ]|Re)[₀-₉]+(?![A-Za-z])|(?<![A-Za-z])(?:m|s)[²³](?![A-Za-z])/g,m=>`\\(${bookLatex(m)}\\)`);
+}
+function bookRichText(raw){
+  const s=String(raw);
+  if(!/[=≈≃≤≥≠→⇒\/₀-₉⁰-⁹]|\b(?:CO₂|CO2|H₂O|H2O|N₂|N2|O₂|O2)\b/.test(s))return s;
+  // Do not alter math already authored as LaTeX in any source question.
+  if(/\$[^$]+\$|\\\(|\\\[/.test(s))return s;
+  let out='',cursor=0;
+  const start=/(^|[\s:;,(])([A-Za-zρμνθφωΔΣ][A-Za-z0-9₀-₉ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓᶠᵍ⁰-⁹_]{0,4}(?:\([^()]{1,20}\))?\s*(?:=|≈|≃|≤|≥|≠|→|⇒))/gm;
+  let m;
+  while((m=start.exec(s))){
+    let from=m.index+m[1].length;
+    // Include a short ratio on the left, e.g. P₁ V₁ / T₁ = ...
+    const previous=s.slice(Math.max(cursor,from-45),from);
+    const ratioPrefix=previous.match(/((?:[A-Za-zρμθΔΣ][₀-₉]+|[A-Za-z])(?:\s*[A-Za-zρμθΔΣ][₀-₉]+)*\s*\/\s*)$/);
+    if(ratioPrefix)from-=ratioPrefix[1].length;
+    if(from<cursor)continue;
+    let to=m.index+m[1].length+m[2].length;
+    let limit=Math.min(s.length,from+180);
+    for(;to<limit;to++){
+      const c=s[to],prev=s[to-1]||'',next=s[to+1]||'';
+      if(c==='\n'||c===';'||c==='?'||c==='!')break;
+      if(c==='.'&&!(prev>='0'&&prev<='9'&&next>='0'&&next<='9'))break;
+      if(c===','&&!(prev>='0'&&prev<='9'&&next>='0'&&next<='9'))break;
+      if(/\s/.test(c)){
+        const tail=s.slice(to);
+        if(/^\s+(?:and|where|when|therefore|because|so|which|while|using|by|with|for|from|if|then|since|at|is|are|the|as|in|to|gives|yields|means|determine|find|calculate|take|assuming|neglect)\b/i.test(tail))break;
+      }
+    }
+    // Trim sentence punctuation and obvious trailing descriptive words.
+    let formula=s.slice(from,to).trim();
+    if(formula.length<3 || formula.length>170 || /(?:\b[A-Za-z]{11,}\b)/.test(formula))continue;
+    const tex=bookLatex(formula);
+    if(!tex)continue;
+    out+=bookSimpleSegments(s.slice(cursor,from))+'\\('+tex+'\\)';
+    cursor=from+formula.length;
+    start.lastIndex=Math.max(start.lastIndex,cursor);
+  }
+  return out+bookSimpleSegments(s.slice(cursor));
+}
+function bookApplyMath(scope){
+  if(!scope?.querySelectorAll)return;
+  scope.querySelectorAll(BOOK_MATH_TARGETS).forEach(el=>{
+    if(el.dataset.bookMathDone==='1')return;
+    el.dataset.bookMathDone='1';
+    const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+    const nodes=[];let node;
+    while((node=walker.nextNode())){
+      if(node.parentElement?.closest('mjx-container,script,style,svg,textarea,button'))continue;
+      nodes.push(node);
+    }
+    nodes.forEach(n=>{const formatted=bookRichText(n.textContent);if(formatted!==n.textContent)n.textContent=formatted;});
+  });
+}
+function setMath(el, str) { el.textContent = str; delete el.dataset.bookMathDone; }
+function math() { bookApplyMath(root); if (window.MathJax?.typesetPromise) MathJax.typesetPromise([root]).catch(console.warn); }
+
 function read(id) { try { return JSON.parse(localStorage.getItem(ATTEMPT_KEY + id) || 'null'); } catch { return null; } }
 function store() { if (attempt) { try { localStorage.setItem(ATTEMPT_KEY + attempt.exam, JSON.stringify(attempt)); } catch (e) { console.warn(e); } } }
 
