@@ -569,7 +569,10 @@ function bookProtectUnits(str){
   });
   return {input,saved};
 }
-function bookRestoreUnits(str,saved){return String(str).replace(/¤(\d+)¤/g,(_,i)=>saved[Number(i)]||'');}
+function bookRestoreUnits(str,saved){
+  return String(str).replace(/(\d|\})\s*¤(\d+)¤|¤(\d+)¤/g,(_,before,id,only)=>
+    (before?before+'\\,':'')+(saved[Number(id??only)]||''));
+}
 function bookStripGrouping(t){
   let s=String(t).trim();
   if(!s.startsWith('(')||!s.endsWith(')'))return s;
@@ -594,6 +597,29 @@ function bookSplitOutside(str, characters){
   out.push(current);
   return out;
 }
+/* Protect mathematical labels (including multi-part subscripts) so prose is not
+   misread as a formula. For example c_v,mix -> c_{v,\mathrm{mix}}. */
+function bookLabelToTex(value){
+  const pieces=String(value).split(',');
+  return pieces.map((piece,i)=>{
+    const p=[...piece].map(ch=>BOOK_SUBSCRIPT[ch]||ch).join('');
+    if(/^\d+$/.test(p))return p;
+    const chem=p.match(/^(CO|SO|NO|NH|CH|H|O|N)(\d+)$/);
+    if(chem)return `\\mathrm{${chem[1]}}_{${chem[2]}}`;
+    if(p.length===1)return p;
+    return `\\mathrm{${p}}`;
+  }).join(',\\,');
+}
+function bookIndexedVariableTex(name,label){
+  const letter=BOOK_MATH_GREEK[name]||name;
+  return `${letter}_{${bookLabelToTex(label)}}`;
+}
+function bookSplitIndexSyntax(text){
+  // c_v,mix, P_CO₂, M_mix, m_total, rho_water, and c_v without 
+  // requiring the problem author to type TeX. Preserve ordinary prose.
+  return String(text).replace(/(?<![A-Za-z\\])([A-Za-zρμνθφωηΔΣ])_([A-Za-z0-9₀-₉]{1,26}(?:,[A-Za-z]{1,24})?)(?![A-Za-z0-9])/g,
+    (_,sym,label)=>bookIndexedVariableTex(sym,label));
+}
 function bookFormatSymbols(raw){
   let t=String(raw).trim();if(!t)return '';
   // 0.287 rather than .287; other values stay exactly as in the source.
@@ -615,8 +641,8 @@ function bookFormatSymbols(raw){
   // Subscript glyphs / expressions in plain source text.
   const subchars='₀-₉ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓᶠᵍ';
   t=t.replace(new RegExp(`([A-Za-zρμνθφω])([${subchars}]+)`,'g'),(_,a,b)=>`${a}_{${[...b].map(c=>BOOK_SUBSCRIPT[c]||c).join('')}}`);
-  t=t.replace(/([A-Za-zρμνθφω])_([A-Za-z][A-Za-z0-9]{0,24}|[0-9]{1,3})(?![A-Za-z0-9])/g,(_,letter,label)=>
-    `${letter}_{${/^\d+$/.test(label)?label:`\\mathrm{${label}}`}}`);
+  // Named or dual-part subscripts (c_v,mix; m_steam; P_CO₂) are a single symbol.
+  t=bookSplitIndexSyntax(t);
   t=t.replace(/([A-ZPVTQWhuvx])([12])(?=[A-Z]|$|\W)/g,'$1_{$2}');
   t=t.replace(/([A-Za-z0-9}\]])([⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+)/g,(_,a,b)=>`${a}^{${[...b].map(c=>BOOK_SUPERSCRIPT[c]||c).join('')}}`);
   t=t.replace(/([A-Za-z0-9}\]])\^(-?\d+)/g,'$1^{$2}');
@@ -633,6 +659,8 @@ function bookFormatSymbols(raw){
   // Symbols and engineering units are typeset upright when appropriate.
   t=t.replace(/(?<![A-Za-z\\{])\b(kPa|MPa|kJ|MJ|kg|mm|cm|Pa|mol|kmol|bar|kW|MW|Hz|rpm|N|J|K)\b/g,'\\mathrm{$1}');
   t=t.replace(/(?<![A-Za-z\\])\b(Re|Pr|Nu|SG|KE|PE|CV|COP)\b/g,'\\mathrm{$1}');
+  // TeX swallows ordinary whitespace. Force a thin gap before units.
+  t=t.replace(/(\d|\}|\))\s*(?=\\mathrm\{(?:kPa|MPa|Pa|kJ|MJ|kg|kmol|mol|bar|kW|MW|mm|cm|m|s|K|J|N|W|L|Hz|rpm)\})/g,'$1\\,');
   t=t.replace(/\b(constant|const|turbulent|laminar|steady|zero)\b/gi,x=>`\\mathrm{${x}}`);
   // Adjacent variable names, e.g. RT(final), are products in equation form.
   t=t.replace(/(?<![A-Za-z])([R])([TP])_\{/g,'$1\\, $2_{');
@@ -672,17 +700,24 @@ function bookSimpleSegments(text){
   return String(text).replace(new RegExp(`${BOOK_UNIT_RE.source}|(?<![A-Za-z])(?:CO|SO|NO|NH|CH|H|O|N)[₀-₉0-9]+(?:O)?(?![A-Za-z0-9])|(?<![\\w/.])\\d+(?:\\.\\d+)?\\s*\\/\\s*\\d+(?:\\.\\d+)?(?![\\w/.])|(?<![A-Za-z])(?:[PVTQWFEhmuvxyρμ]|Re)[₀-₉]+(?![A-Za-z])`,'g'),m=>`\\(${bookLatex(m)}\\)`);
 }
 function bookStandaloneSubscripts(text){
-  // Only transform visible plain text, never equations already delimited for MathJax.
+  // Protect existing LaTeX. Only convert isolated textbook variable tokens in
+  // ordinary running text, leaving numbers, words and punctuation untouched.
   const chunks=String(text).split(/(\\\([\s\S]*?\\\)|\$\$[\s\S]*?\$\$|\$[^$]*\$)/g);
-  return chunks.map((part,i)=>i%2?part:part.replace(
-    /(?<![A-Za-z\\])([PVTQWFEhmnuxyρμνθΔΣ])(?:_([A-Za-z][A-Za-z0-9]{0,23}(?:,[A-Za-z]{1,16})?)|\((final|initial|total|air|oil|water|gas|in|out|avg|mean|net|gage|abs|steam|mix|CO₂|N₂|O₂|CO2|N2|O2|He)\))/g,
-    (_,symbol,underscored,parenthesized)=>{
-      const label=underscored||parenthesized;
-      const chemical=label.match(/^(CO|N|O|H)([₂₃0-9]+)$/);
-      const texLabel=chemical?`\\mathrm{${chemical[1]}}_{${[...chemical[2]].map(c=>BOOK_SUBSCRIPT[c]||c).join('')}}`:`\\mathrm{${label}}`;
-      return `\\(${BOOK_MATH_GREEK[symbol]||symbol}_{${texLabel}}\\)`;
+  const named=/([A-Za-zρμνθφωηΔΣ])(?:_([A-Za-z0-9₀-₉]{1,24}(?:,[A-Za-z]{1,20})?)|\((final|initial|total|air|oil|water|gas|in|out|avg|mean|net|gage|abs|steam|mix|CO₂|N₂|O₂|CO2|N2|O2|He)\))/g;
+  return chunks.map((part,i)=>{
+    if(i%2)return part;
+    let out='',last=0,m;
+    named.lastIndex=0;
+    while((m=named.exec(part))){
+      const before=m.index?part[m.index-1]:'';
+      // Do not reinterpret identifiers embedded in words or TeX commands.
+      if(/[A-Za-z0-9\\]/.test(before))continue;
+      const raw=m[2]||m[3];
+      out+=part.slice(last,m.index)+`\\(${bookIndexedVariableTex(m[1],raw)}\\)`;
+      last=m.index+m[0].length;
     }
-  )).join('');
+    return out+part.slice(last);
+  }).join('');
 }
 function bookRichText(raw){
   const s=String(raw);
@@ -699,7 +734,9 @@ function bookRichText(raw){
   // Existing LaTeX from the original exam data stays untouched.
   if(/\$[^$]+\$|\\\(|\\\[/.test(s))return s;
   let out='',cursor=0;
-  const start=/(^|[\s:;,(])([A-Za-zρμνθφωΔΣ][A-Za-z0-9₀-₉ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓᶠᵍ⁰-⁹_]{0,5}(?:\([^()]{1,24}\))?\s*(?:=|≈|≃|≤|≥|≠|→|⇒))/gm;
+  // A math expression must begin with a mathematical symbol, not an English word.
+  const symbolStart='(?:[A-Za-zρμνθφωΔΣ](?:[₀-₉ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓᶠᵍ]+|[0-9]{1,2}|_[A-Za-z0-9₀-₉]{1,26}(?:,[A-Za-z]{1,20})?|\\((?:final|total|initial|air|oil|water|gas|in|out|net|mix)\\))?|Re|SG|KE|PE|COP|Pr|Nu)';
+  const start=new RegExp(`(^|[\\s:;,(])(${symbolStart}\\s*(?:=|≈|≃|≤|≥|≠|→|⇒))`,'gm');
   let m;
   while((m=start.exec(s))){
     let from=m.index+m[1].length;
@@ -715,10 +752,16 @@ function bookRichText(raw){
       const c=s[to],prev=s[to-1]||'',next=s[to+1]||'';
       if(c==='\n'||c===';'||c==='?'||c==='!')break;
       if(c==='.'&&!((prev>='0'&&prev<='9'||'([=+-×· '.includes(prev))&&next>='0'&&next<='9'))break;
-      if(c===','&&!(prev>='0'&&prev<='9'&&next>='0'&&next<='9'))break;
+      if(c==='('&&/^\((?:the|a|an|after|before|which|where|from|because)\b/i.test(s.slice(to)))break;
+      if(c===','&&!(prev>='0'&&prev<='9'&&next>='0'&&next<='9')&&
+        !(/_[A-Za-z0-9]+$/.test(s.slice(from,to))&&/^[A-Za-z]{1,20}\b/.test(s.slice(to+1))))break;
       if(/\s/.test(c)){
         const tail=s.slice(to);
-        if(/^\s+(?:and|where|when|therefore|because|so|which|while|using|by|with|for|from|if|then|since|at|is|are|the|as|in|to|gives|yields|means|determine|find|calculate|take|assuming|neglect)\b/i.test(tail))break;
+        // End the equation before ordinary narrative words. Otherwise the
+        // source sentence gets swallowed into MathJax ("80 kPa enters...").
+        if(/^\s+(?:and|where|when|therefore|because|so|which|while|using|by|with|for|from|if|then|since|at|is|are|the|as|in|to|gives|yields|means|determine|find|calculate|take|assuming|neglect|enters|flows|through|outlet|inlet|reports|remains|shows|becomes|gives|requires|follow|contains|changes|next|hence|thus)\b/i.test(tail))break;
+        const word=tail.match(/^\s+([A-Za-z]{3,})\b/);
+        if(word && !/^(?:kPa|MPa|Pa|kJ|MJ|kg|kmol|mol|bar|kW|MW|rpm|mm|cm|deg|rad|sin|cos|tan|ln|exp|log|abs|sqrt|Re|Pr|Nu|SG|COP|KE|PE)$/i.test(word[1]))break;
       }
     }
     const formula=s.slice(from,to).trim();
@@ -734,9 +777,10 @@ function bookStudyDisplay(raw){
   const source=String(raw).trim().replace(/[.]$/,'');
   if(/\$[^$]+\$|\\\(|\\\[/.test(source))return null;
   // Only equation-dominated lines qualify, not explanatory prose.
-  if(!/^[A-Za-zρμνθΔΣ][A-Za-z0-9₀-₉_]*(?:\([a-zA-Z]+\))?\s*(?:=|≈)/.test(source))return null;
+  if(!/^(?:[A-Za-zρμνθΔΣ](?:[₀-₉]+|_[A-Za-z0-9₀-₉]+(?:,[A-Za-z]+)?|[0-9]{1,2}|\((?:final|total|initial|mix|in|out|net)\))?|Re|SG|KE|PE)\s*(?:=|≈)/.test(source))return null;
   const parts=bookSplitOutside(source,'=≈');
-  if(parts.length<5||source.length<55||/[;:]/.test(source))return null;
+  // Do not typeset mixed prose / multi-field given-data lines as one formula.
+  if(parts.length<5||source.length<55||/[;:|]/.test(source)||/\b(?:and|where|when|because|the|which|with|but|reports|using|therefore|does not|into)\b/i.test(source))return null;
   if(parts.some((part,i)=>i%2===0 && /\b(?:therefore|because|find|calculate|using|with|where)\b/i.test(part)))return null;
   const lines=[];
   for(let i=1;i<parts.length;i+=2){
